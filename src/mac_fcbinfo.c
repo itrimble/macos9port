@@ -40,6 +40,15 @@ void mac_files_set_app(MacRuntime *rt, const char *name) {
     for (unsigned i = 0; i <= pascal[0]; i++) mac_cpu_write(rt->cpu, 0x910 + i, 1, pascal[i]);
 }
 
+/* The file whose resource fork is "the application" for PBGetFCBInfo, without touching ApName. An extension being run at startup is
+ * identified by its volume-relative path ("System Folder/Extensions/Name"); NULL restores. Returns the previous value in `old`. */
+void mac_files_set_context_file(MacRuntime *rt, const char *relpath, char *old, size_t n) {
+    FileState *s = rt ? rt->file_state : NULL;
+    if (!s) { if (old && n) old[0] = 0; return; }
+    if (old && n) snprintf(old, n, "%s", s->app_name);
+    snprintf(s->app_name, sizeof s->app_name, "%s", relpath ? relpath : "");
+}
+
 void mac_files_set_app_path(MacRuntime *rt, const char *path) {
     if (!path) return;
     const char *leaf = strrchr(path, '/');

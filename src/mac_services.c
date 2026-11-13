@@ -31,7 +31,7 @@ static int implemented(unsigned key) {
         case 0x1c: case 0x1d: case 0x1e: case 0x1f: case 0x21: case 0x22: case 0x28:
         case 0x23: case 0x24: case 0x25: case 0x29: case 0x2a: case 0x2d: case 0x2e: case 0x2f:
         case 0x32: case 0x3b: case 0x40: case 0x46: case 0x47: case 0x49: case 0x4a:
-        case 0x4c: case 0x4d: case 0x55: case 0x60: case 0x61: case 0x63: case 0x64: case 0x69: case 0x6a:
+        case 0x4c: case 0x4d: case 0x55: case 0x60: case 0x61: case 0x63: case 0x64: case 0x65: case 0x69: case 0x6a:
         case 0x80: case 0x90: case 0xad: case 0xbd: case 0xfc: return 1;
         default: return 0;
         }
@@ -39,7 +39,7 @@ static int implemented(unsigned key) {
     switch (0xa000 | key) {
     case 0xa800:
     case 0xa801: case 0xa803: case 0xa804: case 0xa807:
-    case 0xa9fa: case 0xa9fb: case 0xa9eb: case 0xa9ee: case 0xa830: case 0xa816: case 0xa9fc: case 0xa9fd: case 0xa9fe: case 0xa99b: case 0xa9e1: case 0xa9e3: case 0xa9ef: case 0xa9b1: case 0xa823: case 0xa904: case 0xa953: case 0xa954: case 0xa955: case 0xa956: case 0xa957: case 0xa958: case 0xa959: case 0xa95a: case 0xa95b: case 0xa95c: case 0xa95d: case 0xa95e: case 0xa95f: case 0xa960: case 0xa961: case 0xa962: case 0xa963: case 0xa964: case 0xa965: case 0xa966: case 0xa967: case 0xa968: case 0xa969: case 0xa96d: case 0xa9e7: case 0xa83e: case 0xa9ed: case 0xa96a: case 0xa96b: case 0xa96c: case 0xa9be:
+    case 0xa9fa: case 0xa9fb: case 0xa9eb: case 0xa9ee: case 0xa830: case 0xa816: case 0xa9fc: case 0xa9fd: case 0xa9fe: case 0xa99b: case 0xa9e0: case 0xa9e1: case 0xa9e3: case 0xa9ef: case 0xa9b1: case 0xa823: case 0xa904: case 0xa953: case 0xa954: case 0xa955: case 0xa956: case 0xa957: case 0xa958: case 0xa959: case 0xa95a: case 0xa95b: case 0xa95c: case 0xa95d: case 0xa95e: case 0xa95f: case 0xa960: case 0xa961: case 0xa962: case 0xa963: case 0xa964: case 0xa965: case 0xa966: case 0xa967: case 0xa968: case 0xa969: case 0xa96d: case 0xa9e7: case 0xa83e: case 0xa9ed: case 0xa96a: case 0xa96b: case 0xa96c: case 0xa9be:
     case 0xa8f6: case 0xa826: case 0xa913: case 0xa9bd: case 0xa8ff: case 0xa900: case 0xa902: case 0xaa07: case 0xaa08: case 0xaa0c: case 0xaa0d: case 0xaa0e: case 0xaa0f: case 0xaa10:
     case 0xa9c4: case 0xa997: case 0xa994: case 0xa998: case 0xa99a: case 0xa9a4:
     case 0xaa52:
@@ -307,6 +307,10 @@ static int dispatch(MacRuntime *rt, uint16_t opcode, uint32_t pc, uint32_t conti
     if (shapes) return shapes > 0 ? 0 : -1;
     int devmgr = mac_devmgr_service(rt, opcode);
     if (devmgr) return devmgr > 0 ? 0 : -1;
+    int ext_support = mac_ext_support_service(rt, opcode);
+    if (ext_support) return ext_support > 0 ? 0 : -1;
+    int munger = mac_munger_service(rt, opcode);
+    if (munger) return munger > 0 ? 0 : -1;
     int toolutil = mac_toolutil_service(rt, opcode);
     if (toolutil) return toolutil > 0 ? 0 : -1;
     int stdprocs = mac_stdprocs_service(rt, opcode);
@@ -350,6 +354,21 @@ int mac_runtime_trap(MacCpu *cpu, uint16_t opcode, uint32_t pc, void *user) {
         return rc;
     }
     if (rt->trap_addresses[key] != stub) {
+        /* The trap dispatcher keeps A2 across an OS trap (QuickTime's patched $A0A4 is entered by code that computes its target in A2 and its callers
+         * keep a loop cursor there). Only when extensions are loaded, so a program that never saw one runs as it did: the patch is entered with a
+         * small return stub on the stack that puts A2 back and returns to the caller. */
+        if (rt->file_async_now && opcode < 0xa800) {
+            if (!rt->a2_stub) {
+                rt->a2_stub = mac_runtime_alloc(rt, 4);
+                if (rt->a2_stub) { mac_cpu_write(cpu, rt->a2_stub, 2, 0x245f); mac_cpu_write(cpu, rt->a2_stub + 2, 2, 0x4e75); } /* movea.l (a7)+,a2 ; rts */
+            }
+            if (rt->a2_stub && sp >= 12 && !mac_cpu_write(cpu, sp - 4, 4, pc + 2) && !mac_cpu_write(cpu, sp - 8, 4, mac_cpu_get(cpu, MAC_A2)) &&
+                !mac_cpu_write(cpu, sp - 12, 4, rt->a2_stub)) {
+                mac_cpu_set(cpu, MAC_A7, sp - 12);
+                mac_cpu_set(cpu, MAC_PC, rt->trap_addresses[key]);
+                return 0;
+            }
+        }
         if (sp < 4 || mac_cpu_write(cpu, sp - 4, 4, pc + 2)) return -1;
         mac_cpu_set(cpu, MAC_A7, sp - 4);
         mac_cpu_set(cpu, MAC_PC, rt->trap_addresses[key]);

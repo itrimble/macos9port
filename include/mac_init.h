@@ -28,6 +28,9 @@
 
 typedef struct {
     int count;       /* INIT resources executed */
+    /* What the run changed, taken before any rollback so a failed extension still shows how far it got. */
+    uint16_t patched[32]; unsigned patched_count;   /* trap words whose handler address changed (OS traps $A0xx, Toolbox $A8xx-$AExx) */
+    uint32_t gestalt[16]; unsigned gestalt_count;   /* Gestalt selectors registered (NewGestalt/ReplaceGestalt) */
     char error[96];  /* empty on success */
 } MacInitReport;
 
@@ -38,5 +41,12 @@ int mac_init_host_create(MacRuntime *rt, char *err, size_t n);
  * -1: failed and rolled back, runtime still usable
  * -2: failed and the CPU halted (an unsupported trap); runtime is unusable */
 int mac_init_run(MacRuntime *rt, const MacResourceFork *fork, size_t budget, MacInitReport *report);
+
+/* The same, saying which file the fork came from (volume-relative, "System Folder/Extensions/Name"), so an INIT that asks the File Manager
+ * where it lives (PBGetFCBInfo on its own resource file) gets an answer, as it does at a real startup. NULL is mac_init_run. */
+int mac_init_run_file(MacRuntime *rt, const MacResourceFork *fork, const char *relpath, size_t budget, MacInitReport *report);
+
+/* Publish an authored ROM identity (ROMBase $2AE, version word at +8) when none exists; see mac_rom_identity.c. Each offset gets an RTS. */
+void mac_rom_identity_install(MacRuntime *rt, uint16_t version, const uint32_t *routine_offsets, unsigned count);
 
 #endif

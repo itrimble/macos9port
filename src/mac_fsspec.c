@@ -296,7 +296,7 @@ int mac_fsspec_service(MacRuntime *rt, uint16_t opcode) {
     if (!rt || !rt->cpu || mac_cpu_halted(rt->cpu)) return -1;
     /* A sandboxed startup INIT does not get the volume model: mac_env.c answers every FSp call with
      * fnfErr so the INIT keeps running instead of halting on a selector this model leaves out. */
-    if (rt->init_guard) return 0;
+    if (rt->init_guard && !rt->file_state) return 0;
     MacCpu *cpu = rt->cpu;
     unsigned selector = mac_cpu_get(cpu, MAC_D0) & 0xffff;
     uint32_t sp = mac_cpu_get(cpu, MAC_A7);

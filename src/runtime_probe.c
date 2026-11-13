@@ -7,6 +7,7 @@
 #include "mac_sound_double.h"
 #include "mac_time.h"
 #include "runtime_frame.h"
+#include "ext_runtime.h"
 
 #include <errno.h>
 #include <limits.h>
@@ -189,6 +190,7 @@ int main(int argc, char **argv) {
     if (saves && mac_files_writable(&rt, saves, 64, UINT64_C(16) << 20)) { fprintf(stderr, "Cannot establish the writable save directory: %s\n", saves); return 2; }
 
     if (disk && mac_files_disk(&rt, disk)) fprintf(stderr, "Could not measure the OS999 disk at %s; guest disk space is not limited.\n", disk);   /* as ospi-runtime --disk */
+    if (ext_runtime_boot(&rt) < 0) { fprintf(stderr, "An extension failed to load.\n"); return 2; }   /* OSPI_EXT_ROOT, as ospi-runtime */
     uint64_t total_frames = (uint64_t)(seconds * MAC_SOUND_RATE) + PROBE_FRAMES_PER_TICK;
     int16_t *pcm = wav ? calloc((size_t)total_frames * 2, sizeof *pcm) : NULL;
     uint64_t captured = 0, clock_us = 0, callback_instructions = 0, next_frame_us = 0;

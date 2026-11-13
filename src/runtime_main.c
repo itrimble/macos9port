@@ -118,7 +118,6 @@ int main(int argc, char **argv) {
     }
     rt.trace = trace;
     rt.indexed_requested = indexed;
-    if (ext_runtime_boot(&rt) < 0) { mac_runtime_destroy(&rt); free(bytes); return 2; }
     char data_root[PATH_MAX];
     if (!realpath(path, data_root)) {
         /* namedfork paths are virtual; canonicalize their base file. */
@@ -146,6 +145,8 @@ int main(int argc, char **argv) {
     }
     if (disk_root && mac_files_disk(&rt, disk_root))
         fprintf(stderr, "Could not measure the OS999 disk at %s; guest disk space is not limited.\n", disk_root);
+    /* Extensions run after the volume is mounted, so an INIT can find its own file and its folder (mac_init_run_file). */
+    if (ext_runtime_boot(&rt) < 0) { mac_runtime_destroy(&rt); free(bytes); return 2; }
     if (saves) { /* resource edits saved by an earlier run of this exact program */
         int edits = mac_resedit_load(&rt);
         if (edits) fprintf(stderr, "Loaded %d saved resource edit(s) from the save directory.\n", edits);

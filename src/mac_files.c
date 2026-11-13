@@ -317,7 +317,13 @@ static int file_service(MacRuntime *rt, uint16_t opcode) {
     if ((pb & 1) || !valid(cpu, pb, block_size(base, wd, selector))) {
         mac_cpu_halt(cpu, "Invalid File Manager parameter block."); return -1;
     }
-    if (opcode & 0x400) return result(cpu, pb, -50); /* async unsupported */
+    /* An asynchronous call (bit 10 of the trap word). By default it is refused with paramErr. A runtime that is loading startup extensions
+     * (rt->file_async_now, set while INITs run and for the application that follows them) carries it out at once instead: the operation is complete
+     * when the trap returns, ioResult already holds its outcome (never the "in progress" value 1), so a caller that polls ioResult leaves its loop
+     * at the first look. A completion routine (ioCompletion, +12) is not run; the trace names a call that supplied one. */
+    if ((opcode & 0x400) && !rt->file_async_now) return result(cpu, pb, -50);
+    if ((opcode & 0x400) && mac_cpu_read(cpu, pb + 12, 4) && rt->trace)
+        fprintf(stderr, "file-call async completion routine %08x ignored\n", mac_cpu_read(cpu, pb + 12, 4));
     FileState *state = rt->file_state;
     switch (base) {
     case 0xa013: mac_files_flush_staged(state); return result(cpu, pb, flush_volume(rt, pb));   /* FlushVol publishes staged writes */

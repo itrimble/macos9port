@@ -128,6 +128,8 @@ typedef struct {
      * never called; the response is value. See mac_init.h. */
     uint32_t gestalt_sel[MAC_GESTALT_MAX], gestalt_val[MAC_GESTALT_MAX], gestalt_proc[MAC_GESTALT_MAX];
     unsigned gestalt_count;
+    uint32_t a2_stub; /* guest return stub that restores A2 after a patched OS trap (extensions loaded only) */
+    int file_async_now; /* File Manager calls with the async bit complete at once (see mac_files.c); set for runtimes that load extensions */
     int init_guard, init_violation; /* INIT sandbox: protected traps refuse patches */
     uint32_t appfork_mark; /* file mark of the application resource fork opened for direct reads (mac_appfork.c) */
     struct MacAlertState *alert; /* native alert dialog (mac_alert.c) */
@@ -299,6 +301,7 @@ typedef struct { char name[256]; uint32_t type, creator; uint16_t flags; } MacFi
 /* Fill up to `max` entries and set *count. Returns 0, or a File Manager error (-35 no volume, -36 I/O, -50 too many). */
 int mac_files_entries(MacRuntime *rt, MacFileEntry *out, unsigned max, unsigned *count);
 void mac_files_set_app_path(MacRuntime *rt, const char *path);   /* the same, from the path of its resource fork ("Name.rsrc" or "Name") */
+void mac_files_set_context_file(MacRuntime *rt, const char *relpath, char *old, size_t n);   /* the file PBGetFCBInfo reports for the "application" fork */
 void mac_files_set_app(MacRuntime *rt, const char *name);   /* the application file the runtime was started from, reported by PBGetFCBInfo for its resource file */
 void mac_files_destroy(MacRuntime *rt);
 /* Mount a distinct writable save directory as an overlay on the data volume,
@@ -313,6 +316,8 @@ int mac_stdprocs_service(MacRuntime *rt, uint16_t opcode);
 int mac_pixpat_service(MacRuntime *rt, uint16_t opcode); /* pixel patterns (mac_pixpat.c) */
 int mac_fontnames_service(MacRuntime *rt, uint16_t opcode); /* GetFNum, GetFontName, RealFont (mac_fontnames.c) */
 int mac_toolutil_service(MacRuntime *rt, uint16_t opcode);
+int mac_ext_support_service(MacRuntime *rt, uint16_t opcode);   /* StackSpace and other startup-code calls */
+int mac_munger_service(MacRuntime *rt, uint16_t opcode);   /* Munger $A9E0 */
 uint32_t mac_native_stub(unsigned key);
 int mac_textedit_service(MacRuntime *rt, uint16_t opcode);
 int mac_volume_info(MacRuntime *rt, uint32_t pb, int directory_fd);

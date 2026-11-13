@@ -25,6 +25,11 @@ int main(void) {
     wr(&r, SP, 4, 0x8404000cu); wr(&r, SP + 4, 2, 28); wr(&r, SP + 6, 2, 0); wr(&r, SP + 8, 4, 0x12345678u);
     mac_cpu_set(r.cpu, MAC_A7, SP);
     CHECK(mac_script_service(&r, 0xa8b5) == 1 && mac_cpu_get(r.cpu, MAC_A7) == SP + 8 && rd(&r, SP + 8, 4) == 0);
+    /* smScriptSysFond (12) is the system font family of the Roman script (0), smScriptAppFond (14) its application font (1); another script has neither */
+    wr(&r, SP, 4, 0x8404000cu); wr(&r, SP + 4, 2, 12); wr(&r, SP + 6, 2, 0); wr(&r, SP + 8, 4, 0x12345678u); mac_cpu_set(r.cpu, MAC_A7, SP);
+    CHECK(mac_script_service(&r, 0xa8b5) == 1 && rd(&r, SP + 8, 4) == 0);
+    wr(&r, SP, 4, 0x8404000cu); wr(&r, SP + 4, 2, 14); wr(&r, SP + 6, 2, 0); wr(&r, SP + 8, 4, 0x12345678u); mac_cpu_set(r.cpu, MAC_A7, SP);
+    CHECK(mac_script_service(&r, 0xa8b5) == 1 && rd(&r, SP + 8, 4) == 1);
     /* GetEnvirons(verb): LONGINT. smRegionCode (40) is verUS (0) */
     wr(&r, SP, 4, 0x84020008u); wr(&r, SP + 4, 2, 40); wr(&r, SP + 6, 4, 0x12345678u);
     mac_cpu_set(r.cpu, MAC_A7, SP);

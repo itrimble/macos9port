@@ -54,6 +54,7 @@ int ext_scan(ExtList *list, const char *root) {
     if (!list || !root) return -1;
     memset(list->items, 0, sizeof list->items);
     list->count = list->load_count = 0;
+    snprintf(list->root, sizeof list->root, "%s", root);
     char dir_path[EXT_PATH];
     if (snprintf(dir_path, sizeof dir_path, "%s/System Folder/Extensions", root) >= (int)sizeof dir_path)
         return -1;

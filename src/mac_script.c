@@ -27,8 +27,13 @@ int mac_script_service(MacRuntime *rt, uint16_t opcode) {
     if (selector == 0x8404000cu) {   /* GetScript(script: INTEGER; verb: INTEGER): LONGINT. Only the Roman script exists, and only one verb is answered */
         if (z - sp < 12) return fail(rt, "Script Manager call has an invalid stack.");
         int16_t verb = (int16_t)mac_cpu_read(rt->cpu, sp + 4, 2), script = (int16_t)mac_cpu_read(rt->cpu, sp + 6, 2);
-        if (verb == 28 && script == 0) {   /* smScriptLang: the current language of the script; the Roman script's is langEnglish = 0 (verb numbers and selectors checked against Apple's public Script interface) */
+        if ((verb == 28 || verb == 12) && script == 0) {   /* verb 12, smScriptSysFond: the Roman script's system font family is 0 (systemFont); from memory of the interface, not checked here */   /* smScriptLang: the current language of the script; the Roman script's is langEnglish = 0 (verb numbers and selectors checked against Apple's public Script interface) */
             mac_cpu_write(rt->cpu, sp + 8, 4, 0);
+            mac_cpu_set(rt->cpu, MAC_A7, sp + 8);
+            return 1;
+        }
+        if (verb == 14 && script == 0) {   /* smScriptAppFond: the Roman script's application font family is 1 (applFont); from memory of the interface, not checked here */
+            mac_cpu_write(rt->cpu, sp + 8, 4, 1);
             mac_cpu_set(rt->cpu, MAC_A7, sp + 8);
             return 1;
         }

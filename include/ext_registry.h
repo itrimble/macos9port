@@ -45,6 +45,7 @@ typedef struct {
     int disabled_count;
     ExtSet sets[EXT_SETS];
     int set_count;
+    char root[EXT_PATH]; /* the guest volume root the list was scanned from */
     int crash_pending; /* previous boot began loading and never finished */
 } ExtList;
 

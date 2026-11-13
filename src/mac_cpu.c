@@ -21,6 +21,7 @@ struct MacCpu {
     MacCpuModel model;
     uint32_t amask;
     char error[192];
+    uint32_t ring[64]; unsigned ring_n; int ring_on;   /* OSPI_PC_RING: the last 64 instruction addresses, printed when the CPU halts */
 };
 
 static MacCpu *active;
@@ -29,6 +30,7 @@ static void instruction_hook(unsigned int pc) {
     if (!active) return;
     if (active->count_instructions) active->instructions_in_slice++;
     uint32_t address = pc & active->amask;
+    if (active->ring_on) active->ring[active->ring_n++ & 63] = address;
     if ((size_t)address + 2 > active->ram_size) {
         mac_cpu_halt(active, "Instruction fetch exceeds guest RAM.");
         return;
@@ -47,6 +49,11 @@ void mac_cpu_halt(MacCpu *cpu, const char *reason) {
     }
     cpu->halted = 1;
     snprintf(cpu->error, sizeof cpu->error, "%s", reason ? reason : "halted");
+    if (cpu->ring_on) {
+        fprintf(stderr, "pc-ring (oldest first):");
+        for (unsigned i = 0; i < 64 && i < cpu->ring_n; i++) fprintf(stderr, " %06x", cpu->ring[(cpu->ring_n + i - (cpu->ring_n < 64 ? cpu->ring_n : 64)) & 63]);
+        fputc('\n', stderr);
+    }
     if (active == cpu) {
         m68k_end_timeslice();
     }
@@ -227,6 +234,7 @@ MacCpu *mac_cpu_create_mode(size_t ram_size, MacCpuModel model, MacAddrMode mode
     m68k_init();
     m68k_set_cpu_type(model == MAC_CPU_68020 ? M68K_CPU_TYPE_68020 : M68K_CPU_TYPE_68000);
     m68k_set_instr_hook_callback(instruction_hook);
+    cpu->ring_on = getenv("OSPI_PC_RING") != NULL;
     m68k_pulse_reset();
     /* Consume reset latency without executing an instruction. */
     m68k_execute(1);

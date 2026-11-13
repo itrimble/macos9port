@@ -111,6 +111,25 @@ static int fail(MacInitReport *rep, const char *message) {
     return -1;
 }
 
+int mac_init_run_file(MacRuntime *rt, const MacResourceFork *fork, const char *relpath, size_t budget, MacInitReport *rep) {
+    if (!relpath) return mac_init_run(rt, fork, budget, rep);
+    char old[256];
+    mac_files_set_context_file(rt, relpath, old, sizeof old);
+    int rc = mac_init_run(rt, fork, budget, rep);
+    mac_files_set_context_file(rt, old, NULL, 0);
+    return rc;
+}
+
+/* Record into `rep` which trap handlers and Gestalt selectors differ from the snapshot taken before the run. */
+static void note_changes(const MacRuntime *rt, const Snapshot *s, MacInitReport *rep) {
+    if (!rep) return;
+    for (unsigned key = 0; key < 4096; key++) {
+        if (rt->trap_addresses[key] == s->traps[key] || rep->patched_count >= 32) continue;
+        rep->patched[rep->patched_count++] = (uint16_t)(key < 0x800 ? 0xa000u | key : 0xa800u | (key & 0x3ffu));
+    }
+    for (unsigned i = s->gestalt_count; i < rt->gestalt_count && rep->gestalt_count < 16; i++) rep->gestalt[rep->gestalt_count++] = rt->gestalt_sel[i];
+}
+
 int mac_init_run(MacRuntime *rt, const MacResourceFork *fork, size_t budget, MacInitReport *rep) {
     if (rep) memset(rep, 0, sizeof *rep);
     if (!rt || !rt->cpu || !fork || mac_cpu_halted(rt->cpu)) return fail(rep, "No usable runtime.");
@@ -122,9 +141,28 @@ int mac_init_run(MacRuntime *rt, const MacResourceFork *fork, size_t budget, Mac
     }
     qsort(ids, n, sizeof ids[0], cmp_id);
     prepare_graphics(rt);
+    {   /* an extension that asks which ROM this is gets an authored answer (mac_rom_identity.c) */
+        static const uint32_t routines[6] = {0x117ea, 0x10344, 0x12ba2, 0x12ed4, 0x14474, 0x14620};
+        mac_rom_identity_install(rt, 0x067c, routines, 6);
+    }
+    /* Low memory a started system initialises and extensions read: $28A is the word an extension that provides the Component Manager keeps its
+     * globals pointer in, and -1 is its "not set up yet" value (observed: QuickTime's own Component Manager code tests for exactly that, and with
+     * zero in the word it treats it as a live pointer and runs away). Set only when nothing has used the word. */
+    if (mac_cpu_read(rt->cpu, 0x28a, 4) == 0) mac_cpu_write(rt->cpu, 0x28a, 4, 0xffffffffu);
+    /* $6F4 is the instruction-cache flush vector. It holds the unimplemented-trap address (a program compares for that and skips the call), but
+     * startup code that moves code about calls it unconditionally. A flush has nothing to do on this CPU model, so give it a routine that returns. */
+    if (mac_cpu_read(rt->cpu, 0x6f4, 4) == mac_native_stub(0x89f)) {
+        uint32_t flush = mac_runtime_alloc(rt, 4);
+        if (flush) { mac_cpu_write(rt->cpu, flush, 2, 0x4e75); mac_cpu_write(rt->cpu, 0x6f4, 4, flush); }
+    }
+    /* MMU32Bit ($CB2): code that must work in either addressing mode reads this byte to choose between handle flags in the master pointer's top byte
+     * (24-bit) and the Memory Manager traps (32-bit). It is only ever set by SwapMMUMode here, so a 32-bit runtime still said "24-bit" and such code
+     * wrote lock bits into master pointers. Report what the CPU is actually doing. */
+    if (mac_cpu_addr_mode(rt->cpu) == MAC_ADDR_32 && !mac_cpu_read(rt->cpu, 0xcb2, 1)) mac_cpu_write(rt->cpu, 0xcb2, 1, 1);
     static Snapshot snap; /* single execution thread, see mac_cpu.h */
     save(rt, &snap);
     rt->init_guard = 1;
+    rt->file_async_now = 1;
     rt->init_violation = 0;
     /* GetResource and friends must see the extension's own resources. */
     MacResourceFork host = rt->fork;
@@ -160,6 +198,7 @@ int mac_init_run(MacRuntime *rt, const MacResourceFork *fork, size_t budget, Mac
             used += ran;
         }
         if (mac_cpu_halted(rt->cpu)) {
+            note_changes(rt, &snap, rep);
             if (rep) snprintf(rep->error, sizeof rep->error, "%s",
                               mac_cpu_error(rt->cpu) ? mac_cpu_error(rt->cpu) : "halted");
             rt->init_guard = 0;
@@ -167,7 +206,21 @@ int mac_init_run(MacRuntime *rt, const MacResourceFork *fork, size_t budget, Mac
             return -2;
         }
         if (rt->init_violation) result = fail(rep, "INIT tried to patch a protected trap.");
-        else if (mac_cpu_get(rt->cpu, MAC_PC) != sentinel) result = fail(rep, "INIT did not return within its instruction budget.");
+        else if (mac_cpu_get(rt->cpu, MAC_PC) != sentinel) {
+            char why[96];
+            snprintf(why, sizeof why, "INIT did not return within its instruction budget (pc=%08x).", mac_cpu_get(rt->cpu, MAC_PC));
+            result = fail(rep, why);
+            if (getenv("OSPI_EXT_DUMP")) {
+                uint32_t a7 = mac_cpu_get(rt->cpu, MAC_A7);
+                fprintf(stderr, "init-stop a7=%08x a6=%08x a0=%08x a1=%08x d0=%08x stack:", a7, mac_cpu_get(rt->cpu, MAC_A6),
+                        mac_cpu_get(rt->cpu, MAC_A0), mac_cpu_get(rt->cpu, MAC_A1), mac_cpu_get(rt->cpu, MAC_D0));
+                for (unsigned i = 0; i < 8; i++) fprintf(stderr, " %08x", mac_cpu_read(rt->cpu, a7 + i * 4, 4));
+                fputc('\n', stderr);
+            }
+            const char *dump = getenv("OSPI_EXT_DUMP");   /* diagnosis only: the guest's RAM where it was stopped */
+            FILE *df = dump ? fopen(dump, "wb") : NULL;
+            if (df) { fwrite(mac_cpu_ram(rt->cpu), 1, mac_cpu_ram_size(rt->cpu), df); fclose(df); }
+        }
         else if (mac_cpu_get(rt->cpu, MAC_A7) != sp) /* a correct INIT pops exactly what it pushed */
             result = fail(rep, "INIT returned with an unbalanced stack (a host call used the wrong argument size).");
         else if (rep) rep->count++;
@@ -179,6 +232,7 @@ int mac_init_run(MacRuntime *rt, const MacResourceFork *fork, size_t budget, Mac
     for (size_t i = 0; i < rt->handle_count; i++)
         if (rt->handles[i].resource && rt->handles[i].resource_owner == 0 && !rt->handles[i].loaded_code)
             rt->handles[i].resource = 0;
+    note_changes(rt, &snap, rep);
     if (result != 0) rollback(rt, &snap);
     restore_regs(rt, &snap);
     return result;
