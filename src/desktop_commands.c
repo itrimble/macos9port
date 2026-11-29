@@ -175,7 +175,7 @@ static void get_info(Session *s, Window *w) {
 #ifdef __APPLE__
     format_when(st.st_birthtime, created, sizeof created);
 #else
-    format_when(st.st_ctime, created, sizeof created);
+    snprintf(created, sizeof created, "unknown");
 #endif
     if (S_ISREG(st.st_mode)) {
         char data[80]; format_size((unsigned long long)st.st_size, data, sizeof data);

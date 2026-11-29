@@ -350,7 +350,7 @@ void browser_window_frame(Session *s, SDL_Window *win, uint32_t *frame, int hidd
      * Absolute offsets also make overlapping parent/child rectangles safe. */
     static uint32_t *saved;
     static size_t saved_pixels;
-    size_t pixels = (size_t)OSPI_W * (size_t)OSPI_H;
+    size_t pixels = (size_t)OSPI_W * (size_t)OSPI_H * (size_t)fb_screen_scale() * (size_t)fb_screen_scale();
     if (saved_pixels != pixels) {
         free(saved);
         saved = malloc(pixels * sizeof *saved);
@@ -358,12 +358,10 @@ void browser_window_frame(Session *s, SDL_Window *win, uint32_t *frame, int hidd
     }
     for (int i = 0; saved && i < nmenus; i++) {
         Rect r = menus[i];
-        for (int y = r.y; r.w > 0 && y < r.y + r.h; y++)
-            memcpy(&saved[y * OSPI_W + r.x], &frame[y * OSPI_W + r.x],
-                   (size_t)r.w * sizeof *frame);
+        fb_screen_copy(saved, frame, OSPI_W, OSPI_H, r.x, r.y, r.w, r.h);
     }
     Fb fb;
-    fb_init(&fb, frame, OSPI_W, OSPI_H);
+    fb_init_screen(&fb, frame, OSPI_W, OSPI_H);
     for (int k = 0; k < BS.norder; k++) {
         int w = BS.order[k];
         BrowserWin *b = &BS.win[w];
@@ -391,9 +389,7 @@ void browser_window_frame(Session *s, SDL_Window *win, uint32_t *frame, int hidd
     }
     for (int i = 0; saved && i < nmenus; i++) {
         Rect r = menus[i];
-        for (int y = r.y; r.w > 0 && y < r.y + r.h; y++)
-            memcpy(&frame[y * OSPI_W + r.x], &saved[y * OSPI_W + r.x],
-                   (size_t)r.w * sizeof *frame);
+        fb_screen_copy(frame, saved, OSPI_W, OSPI_H, r.x, r.y, r.w, r.h);
     }
     bw_publish_menu_state(s);
 }

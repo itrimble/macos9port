@@ -14,8 +14,11 @@
 
 enum { MAX_FILE_BYTES = 32 * 1024 * 1024, MAX_DIMENSION = 4096 };
 static char resource_dir[4096], preference[4096];
-static uint32_t *image, *scaled;
-static int image_w, image_h, scaled_w, scaled_h, selected = -1;
+/* image is the 1x picture. hd is the optional high-resolution copy of the same
+ * picture (hd/NN.bmp), read the first time a HiDPI buffer asks for it. scaled is
+ * the cover fit for the last buffer, in device pixels. */
+static uint32_t *image, *scaled, *hd;
+static int image_w, image_h, scaled_w, scaled_h, hd_w, hd_h, hd_tried, scaled_hd, selected = -1;
 
 static uint32_t le32(const uint8_t *p) {
     return (uint32_t)p[0] | (uint32_t)p[1] << 8 | (uint32_t)p[2] << 16 | (uint32_t)p[3] << 24;
@@ -23,12 +26,12 @@ static uint32_t le32(const uint8_t *p) {
 static unsigned le16(const uint8_t *p) { return p[0] | (unsigned)p[1] << 8; }
 
 static void clear_picture(void) {
-    free(image); free(scaled);
-    image = scaled = NULL;
-    image_w = image_h = scaled_w = scaled_h = 0;
+    free(image); free(scaled); free(hd);
+    image = scaled = hd = NULL;
+    image_w = image_h = scaled_w = scaled_h = hd_w = hd_h = hd_tried = scaled_hd = 0;
 }
 
-static int decode_bmp(const char *path) {
+static int decode_bmp(const char *path, uint32_t **out, int *out_w, int *out_h) {
     /* The resource pack uses regular uncompressed BMPs. Reject symlinks/devices. */
     int fd = open(path, O_RDONLY | O_NOFOLLOW);
     if (fd < 0) return 0;
@@ -66,7 +69,7 @@ static int decode_bmp(const char *path) {
         }
     }
     free(b);
-    image = pixels; image_w = (int)bw; image_h = (int)height;
+    *out = pixels; *out_w = (int)bw; *out_h = (int)height;
     return 1;
 }
 
@@ -83,7 +86,52 @@ static int load_selection(int index) {
     if (index < 0 || !resource_dir[0]) return 0;
     char path[4096];
     int n = snprintf(path, sizeof path, "%s/%s", resource_dir, catalog[index].file);
-    return n > 0 && (size_t)n < sizeof path ? decode_bmp(path) : 0;
+    return n > 0 && (size_t)n < sizeof path ? decode_bmp(path, &image, &image_w, &image_h) : 0;
+}
+
+/* Once per selection, and only for a buffer above 1x. Pattern wallpapers ship
+ * no hd copy: their 1x pixels are replicated, which keeps them crisp. */
+static void load_hd(void) {
+    char path[4096];
+    hd_tried = 1;
+    if (selected < 0 || !resource_dir[0]) return;
+    int n = snprintf(path, sizeof path, "%s/hd/%s", resource_dir, catalog[selected].file);
+    if (n > 0 && (size_t)n < sizeof path) (void)decode_bmp(path, &hd, &hd_w, &hd_h);
+}
+
+/* One destination pixel from the source span [x0,x1) x [y0,y1) in 16.16: the
+ * mean of the covered pixels when shrinking, bilinear when enlarging. */
+static uint32_t sample(const uint32_t *src, int sw, int sh, int64_t x0, int64_t y0, int64_t x1, int64_t y1) {
+    uint64_t r = 0, g = 0, b = 0, total = 0;
+    if (x1 - x0 <= 65536 && y1 - y0 <= 65536) {
+        int64_t fx = (x0 + x1) / 2 - 32768, fy = (y0 + y1) / 2 - 32768;
+        if (fx < 0) fx = 0;
+        if (fy < 0) fy = 0;
+        int ax = (int)(fx >> 16), ay = (int)(fy >> 16);
+        if (ax > sw - 1) ax = sw - 1;
+        if (ay > sh - 1) ay = sh - 1;
+        int bx = ax + 1 < sw ? ax + 1 : ax, by = ay + 1 < sh ? ay + 1 : ay;
+        unsigned wx = (unsigned)(fx & 0xFFFF) >> 8, wy = (unsigned)(fy & 0xFFFF) >> 8;
+        const uint32_t p[4] = {src[(size_t)ay * sw + ax], src[(size_t)ay * sw + bx],
+                               src[(size_t)by * sw + ax], src[(size_t)by * sw + bx]};
+        const unsigned w[4] = {(256 - wx) * (256 - wy), wx * (256 - wy), (256 - wx) * wy, wx * wy};
+        for (int i = 0; i < 4; i++) {
+            r += ((p[i] >> 16) & 255) * w[i]; g += ((p[i] >> 8) & 255) * w[i]; b += (p[i] & 255) * w[i];
+        }
+        total = 65536;
+    } else {
+        int ax = (int)(x0 >> 16), ay = (int)(y0 >> 16), bx = (int)((x1 + 65535) >> 16), by = (int)((y1 + 65535) >> 16);
+        if (bx > sw) bx = sw;
+        if (by > sh) by = sh;
+        if (bx <= ax) bx = ax + 1;
+        if (by <= ay) by = ay + 1;
+        for (int y = ay; y < by; y++) for (int x = ax; x < bx; x++) {
+            uint32_t p = src[(size_t)y * sw + x];
+            r += (p >> 16) & 255; g += (p >> 8) & 255; b += p & 255; total++;
+        }
+    }
+    return 0xff000000u | (uint32_t)((r + total / 2) / total) << 16 |
+           (uint32_t)((g + total / 2) / total) << 8 | (uint32_t)((b + total / 2) / total);
 }
 
 void desktop_wallpaper_shutdown(void) {
@@ -158,35 +206,46 @@ int desktop_wallpaper_select(int index) {
 }
 
 int desktop_wallpaper_draw(Fb *fb) {
-    if (!image || !fb || !fb->px || fb->w < 1 || fb->h < 1 ||
-        fb->w > MAX_DIMENSION || fb->h > MAX_DIMENSION) return 0;
-    if (!scaled || scaled_w != fb->w || scaled_h != fb->h) {
-        uint32_t *next = malloc((size_t)fb->w * fb->h * sizeof *next);
+    if (!image || !fb || !fb->px || fb->w < 1 || fb->h < 1) return 0;
+    int ds = fb_scale(fb);
+    if (fb->w > MAX_DIMENSION / ds || fb->h > MAX_DIMENSION / ds) return 0;
+    int dw = fb->w * ds, dh = fb->h * ds;   /* the buffer in device pixels */
+    if (ds > 1 && !hd_tried) load_hd();
+    int use_hd = ds > 1 && hd;
+    if (!scaled || scaled_w != dw || scaled_h != dh || scaled_hd != use_hd) {
+        uint32_t *next = malloc((size_t)dw * dh * sizeof *next);
         if (!next) return 0;
-        int crop_w = image_w, crop_h = image_h;
-        if ((int64_t)image_w * fb->h > (int64_t)image_h * fb->w)
-            crop_w = (int)((int64_t)image_h * fb->w / fb->h);
-        else crop_h = (int)((int64_t)image_w * fb->h / fb->w);
+        const uint32_t *src = use_hd ? hd : image;
+        int src_w = use_hd ? hd_w : image_w, src_h = use_hd ? hd_h : image_h;
+        int crop_w = src_w, crop_h = src_h;
+        if ((int64_t)src_w * fb->h > (int64_t)src_h * fb->w)
+            crop_w = (int)((int64_t)src_h * fb->w / fb->h);
+        else crop_h = (int)((int64_t)src_w * fb->h / fb->w);
         if (crop_w < 1) crop_w = 1;
         if (crop_h < 1) crop_h = 1;
-        int left = (image_w - crop_w) / 2, top = (image_h - crop_h) / 2;
-        for (int y = 0; y < fb->h; y++) {
-            int sy = top + (int)((int64_t)y * crop_h / fb->h);
-            for (int x = 0; x < fb->w; x++) {
-                int sx = left + (int)((int64_t)x * crop_w / fb->w);
-                next[(size_t)y * fb->w + x] = image[(size_t)sy * image_w + sx];
+        int left = (src_w - crop_w) / 2, top = (src_h - crop_h) / 2;
+        for (int y = 0; y < dh; y++) {
+            /* The 1x picture is fitted in logical points and replicated, exactly
+             * the old frame at scale 1. The hd picture is resampled per device pixel. */
+            int sy = top + (int)((int64_t)(y / ds) * crop_h / fb->h);
+            int64_t y0 = ((int64_t)top << 16) + (int64_t)y * crop_h * 65536 / dh;
+            int64_t y1 = ((int64_t)top << 16) + (int64_t)(y + 1) * crop_h * 65536 / dh;
+            for (int x = 0; x < dw; x++) {
+                if (!use_hd) {
+                    int sx = left + (int)((int64_t)(x / ds) * crop_w / fb->w);
+                    next[(size_t)y * dw + x] = src[(size_t)sy * src_w + sx];
+                    continue;
+                }
+                int64_t x0 = ((int64_t)left << 16) + (int64_t)x * crop_w * 65536 / dw;
+                int64_t x1 = ((int64_t)left << 16) + (int64_t)(x + 1) * crop_w * 65536 / dw;
+                next[(size_t)y * dw + x] = sample(src, src_w, src_h, x0, y0, x1, y1);
             }
         }
-        free(scaled); scaled = next; scaled_w = fb->w; scaled_h = fb->h;
+        free(scaled); scaled = next; scaled_w = dw; scaled_h = dh; scaled_hd = use_hd;
     }
-    for (int y = 0; y < fb->h; y++) {
-        if (fb->clip && (y < fb->cy || y >= (int64_t)fb->cy + fb->ch)) continue;
-        int left = fb->clip && fb->cx > 0 ? fb->cx : 0;
-        int64_t right = fb->clip ? (int64_t)fb->cx + fb->cw : fb->w;
-        if (right > fb->w) right = fb->w;
-        if (left >= right) continue;
-        memcpy(fb->px + (size_t)y * fb->w + left, scaled + (size_t)y * fb->w + left,
-               (size_t)(right - left) * sizeof *scaled);
-    }
+    int x0, y0, x1, y1;
+    if (!fb_device_rect(fb, 0, 0, fb->w, fb->h, &x0, &y0, &x1, &y1)) return 1;
+    for (int y = y0; y < y1; y++)
+        memcpy(fb->px + (size_t)y * dw + x0, scaled + (size_t)y * dw + x0, (size_t)(x1 - x0) * sizeof *scaled);
     return 1;
 }

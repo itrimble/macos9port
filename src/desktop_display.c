@@ -1,5 +1,6 @@
 #include "desktop_display.h"
 #include "display_modes.h"
+#include "draw.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -27,11 +28,25 @@ static void fit_window(DesktopDisplay *d) {
     SDL_SetWindowPosition(d->win, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
 }
 
-static int make_buffers(SDL_Renderer *ren, uint32_t **frame, uint32_t **backdrop, SDL_Texture **tex) {
-    size_t pixels = (size_t)OSPI_W * (size_t)OSPI_H;
+/* Device pixels per point for the window as it is now. OSPI_RENDER_SCALE=1..4
+ * replaces the measurement (1 is the old pixel-doubled path). */
+static int wanted_render(SDL_Renderer *ren) {
+    int rw = 0, rh = 0, forced = 0, max_side = 0;
+    const char *env = getenv("OSPI_RENDER_SCALE");
+    if (env && env[0] >= '1' && env[0] <= '0' + FB_MAX_SCALE && !env[1]) forced = env[0] - '0';
+    SDL_RendererInfo info;
+    if (SDL_GetRendererInfo(ren, &info) == 0 && info.max_texture_width > 0 && info.max_texture_height > 0)
+        max_side = info.max_texture_width < info.max_texture_height ? info.max_texture_width : info.max_texture_height;
+    if (SDL_GetRendererOutputSize(ren, &rw, &rh) != 0) rw = rh = 0;
+    return display_render_scale(OSPI_W, OSPI_H, rw, rh, forced, max_side);
+}
+
+static int make_buffers(SDL_Renderer *ren, int render, uint32_t **frame, uint32_t **backdrop, SDL_Texture **tex) {
+    int fw = OSPI_W * render, fh = OSPI_H * render;
+    size_t pixels = (size_t)fw * (size_t)fh;
     *frame = calloc(pixels, sizeof **frame);
     *backdrop = calloc(pixels, sizeof **backdrop);
-    *tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, OSPI_W, OSPI_H);
+    *tex = SDL_CreateTexture(ren, SDL_PIXELFORMAT_ARGB8888, SDL_TEXTUREACCESS_STREAMING, fw, fh);
     if (*frame && *backdrop && *tex) return 0;
     if (*tex) SDL_DestroyTexture(*tex);
     free(*frame);
@@ -41,9 +56,18 @@ static int make_buffers(SDL_Renderer *ren, uint32_t **frame, uint32_t **backdrop
     return -1;
 }
 
+static void report(const DesktopDisplay *d) {
+    int ww = 0, wh = 0, rw = 0, rh = 0;
+    SDL_GetWindowSize(d->win, &ww, &wh);
+    SDL_GetRendererOutputSize(d->ren, &rw, &rh);
+    fprintf(stderr, "OS999 desktop %dx%d at %d%%  window %dx%d  drawable %dx%d  render %dx (%dx%d)\n",
+            d->w, d->h, d->scale, ww, wh, rw, rh, d->render, d->w * d->render, d->h * d->render);
+}
+
 int desktop_display_open(DesktopDisplay *d, const char *volume) {
     *d = (DesktopDisplay){0};
     d->scale = valid_scale(display_mode_startup(volume));
+    d->nearest = 1;
     int w, h;
     window_size(NULL, d->scale, &w, &h);
     SDL_SetHint(SDL_HINT_RENDER_SCALE_QUALITY, "0");
@@ -55,19 +79,21 @@ int desktop_display_open(DesktopDisplay *d, const char *volume) {
     }
     d->ren = SDL_CreateRenderer(d->win, -1, SDL_RENDERER_ACCELERATED | SDL_RENDERER_PRESENTVSYNC);
     if (!d->ren) d->ren = SDL_CreateRenderer(d->win, -1, SDL_RENDERER_SOFTWARE);
-    if (!d->ren || make_buffers(d->ren, &d->frame, &d->backdrop, &d->tex) != 0) {
+    if (d->ren) fit_window(d);   /* now that the title bar height is known */
+    d->render = d->ren ? wanted_render(d->ren) : 1;
+    if (d->ren && d->render > 1 && make_buffers(d->ren, d->render, &d->frame, &d->backdrop, &d->tex) != 0) {
+        d->refused = d->render;   /* not enough memory or texture for it: fall back to 1x */
+        d->render = 1;
+    }
+    if (!d->ren || (!d->frame && make_buffers(d->ren, d->render, &d->frame, &d->backdrop, &d->tex) != 0)) {
         fprintf(stderr, "OS999: could not create the screen: %s\n", SDL_GetError());
         desktop_display_close(d);
         return -1;
     }
+    fb_set_screen_scale(d->render);
     d->w = OSPI_W;
     d->h = OSPI_H;
-    fit_window(d);   /* now that the title bar height is known */
-    int ww = 0, wh = 0, rw = 0, rh = 0;
-    SDL_GetWindowSize(d->win, &ww, &wh);
-    SDL_GetRendererOutputSize(d->ren, &rw, &rh);
-    fprintf(stderr, "OS999 desktop %dx%d at %d%%  window %dx%d  drawable %dx%d\n",
-            d->w, d->h, d->scale, ww, wh, rw, rh);
+    report(d);
     return 0;
 }
 
@@ -78,43 +104,67 @@ void desktop_display_close(DesktopDisplay *d) {
     if (d->ren) SDL_DestroyRenderer(d->ren);
     if (d->win) SDL_DestroyWindow(d->win);
     *d = (DesktopDisplay){0};
+    fb_set_screen_scale(1);
 }
 
 int desktop_display_sync(DesktopDisplay *d, Session *s) {
     int scale = s ? valid_scale(s->display_window_scale) : d->scale;
     int resized = OSPI_W != d->w || OSPI_H != d->h;
-    if (resized) {
-        uint32_t *frame, *backdrop;
-        SDL_Texture *tex;
-        if (make_buffers(d->ren, &frame, &backdrop, &tex) != 0) {
-            fprintf(stderr, "OS999: could not switch to %dx%d: %s\n", OSPI_W, OSPI_H, SDL_GetError());
-            (void)display_mode_apply(s, d->w, d->h);
-            return 0;
-        }
-#if SDL_VERSION_ATLEAST(2, 0, 12)
-        SDL_SetTextureScaleMode(tex, !s || s->display_integer_scale ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
-#endif
-        free(d->frame);
-        free(d->backdrop);
-        SDL_DestroyTexture(d->tex);
-        d->frame = frame;
-        d->backdrop = backdrop;
-        d->tex = tex;
-        d->w = OSPI_W;
-        d->h = OSPI_H;
-    }
-    if (resized || scale != d->scale) {
+    int old_scale = d->scale;
+    d->nearest = !s || s->display_integer_scale;
+    if (resized || scale != d->scale) {   /* the window first, so the density is measured on its new size */
         d->scale = scale;
         fit_window(d);
+        d->refused = 0;
     }
-    return resized;
+    int render = wanted_render(d->ren);
+    if (render == d->refused) render = d->render;
+    if (!resized && render == d->render) return 0;
+    uint32_t *frame, *backdrop;
+    SDL_Texture *tex;
+    if (make_buffers(d->ren, render, &frame, &backdrop, &tex) != 0) {
+        if (resized) {
+            fprintf(stderr, "OS999: could not switch to %dx%d: %s\n", OSPI_W, OSPI_H, SDL_GetError());
+            (void)display_mode_apply(s, d->w, d->h);
+            d->scale = old_scale;
+            fit_window(d);
+        } else {
+            fprintf(stderr, "OS999: could not render at %dx, staying at %dx: %s\n", render, d->render, SDL_GetError());
+            d->refused = render;
+        }
+        return 0;
+    }
+    free(d->frame);
+    free(d->backdrop);
+    SDL_DestroyTexture(d->tex);
+    d->frame = frame;
+    d->backdrop = backdrop;
+    d->tex = tex;
+    d->w = OSPI_W;
+    d->h = OSPI_H;
+    d->render = render;
+    fb_set_screen_scale(render);
+    report(d);
+    return resized ? 1 : 2;
+}
+
+size_t desktop_display_pixels(const DesktopDisplay *d) {
+    return (size_t)d->w * (size_t)d->h * (size_t)d->render * (size_t)d->render;
 }
 
 void desktop_display_present(DesktopDisplay *d) {
-    SDL_UpdateTexture(d->tex, NULL, d->frame, d->w * (int)sizeof *d->frame);
-    SDL_RenderClear(d->ren);
-    int rw = d->w, rh = d->h;
+    int fw = d->w * d->render, fh = d->h * d->render;
+    int rw = fw, rh = fh;
     SDL_GetRendererOutputSize(d->ren, &rw, &rh);
+#if SDL_VERSION_ATLEAST(2, 0, 12)
+    /* One buffer pixel per drawable pixel needs no filter. A buffer larger than
+     * the drawable is always averaged down: nearest would drop whole lines. Only
+     * an enlarged buffer follows the Crisp Nearest-Neighbor Scaling choice. */
+    int nearest = (rw == fw && rh == fh) || (d->nearest && rw >= fw && rh >= fh);
+    SDL_SetTextureScaleMode(d->tex, nearest ? SDL_ScaleModeNearest : SDL_ScaleModeLinear);
+#endif
+    SDL_UpdateTexture(d->tex, NULL, d->frame, fw * (int)sizeof *d->frame);
+    SDL_RenderClear(d->ren);
     SDL_Rect dst = {0, 0, rw, rh};
     SDL_RenderCopy(d->ren, d->tex, NULL, &dst);
     SDL_RenderPresent(d->ren);

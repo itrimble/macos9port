@@ -424,15 +424,16 @@ int text_layout_line_height(const TextLayout *layout) {
 }
 
 #ifdef OS999_TEXT_HARFBUZZ
+/* x and y are device pixels. */
 static void blend(Fb *fb, int x, int y, uint32_t color, unsigned cover) {
-    if (!cover || !fb || !fb->px || x < 0 || y < 0 || x >= fb->w || y >= fb->h ||
-        (fb->clip && (x < fb->cx || y < fb->cy || x >= fb->cx + fb->cw || y >= fb->cy + fb->ch))) return;
-    uint32_t dst = fb->px[y * fb->w + x];
+    uint32_t *at = cover ? fb_device_px(fb, x, y) : NULL;
+    if (!at) return;
+    uint32_t dst = *at;
     unsigned inv = 255 - cover;
     unsigned red = ((((color >> 16) & 255u) * cover) + (((dst >> 16) & 255u) * inv)) / 255;
     unsigned green = ((((color >> 8) & 255u) * cover) + (((dst >> 8) & 255u) * inv)) / 255;
     unsigned blue = (((color & 255u) * cover) + ((dst & 255u) * inv)) / 255;
-    fb->px[y * fb->w + x] = 0xff000000u | (red << 16) | (green << 8) | blue;
+    *at = 0xff000000u | (red << 16) | (green << 8) | blue;
 }
 #endif
 
@@ -440,17 +441,24 @@ int text_layout_draw(TextLayout *layout, const TextLayoutResult *result,
                      struct Fb *fb, int x, int baseline, uint32_t color) {
 #ifdef OS999_TEXT_HARFBUZZ
     if (!layout || !result || !fb) return 0;
-    int32_t pen_x = x * 64, pen_y = baseline * 64;
+    /* Shaping stays in logical units; only the rasteriser runs at the render scale. */
+    int scale = fb_scale(fb);
+    int32_t pen_x = x * 64 * scale, pen_y = baseline * 64 * scale;
     int drawn = 0;
+    for (size_t i = 0; scale > 1 && i < layout->face_count; i++)
+        if (FT_Set_Pixel_Sizes(layout->faces[i].face, 0, layout->pixel_size * (unsigned)scale)) {
+            for (size_t j = 0; j <= i; j++) FT_Set_Pixel_Sizes(layout->faces[j].face, 0, layout->pixel_size);
+            return 0;   /* the caller falls back to the plain text path */
+        }
     for (size_t i = 0; i < result->count; i++) {
         const TextLayoutGlyph *glyph = &result->glyphs[i];
-        if (glyph->font_index >= layout->face_count) return 0;
+        if (glyph->font_index >= layout->face_count) { drawn = 0; break; }
         FT_Face face = layout->faces[glyph->font_index].face;
         if (FT_Load_Glyph(face, glyph->glyph_id, FT_LOAD_DEFAULT) == 0 &&
             FT_Render_Glyph(face->glyph, FT_RENDER_MODE_NORMAL) == 0) {
             FT_GlyphSlot slot = face->glyph;
-            int gx = (pen_x + glyph->x_offset) / 64 + slot->bitmap_left;
-            int gy = (pen_y - glyph->y_offset) / 64 - slot->bitmap_top;
+            int gx = (pen_x + glyph->x_offset * scale) / 64 + slot->bitmap_left;
+            int gy = (pen_y - glyph->y_offset * scale) / 64 - slot->bitmap_top;
             int pitch = slot->bitmap.pitch;
             for (unsigned row = 0; row < slot->bitmap.rows; row++) {
                 const unsigned char *source = pitch >= 0 ? slot->bitmap.buffer + row * (unsigned)pitch :
@@ -461,9 +469,11 @@ int text_layout_draw(TextLayout *layout, const TextLayoutResult *result,
                 }
             }
         }
-        pen_x += glyph->x_advance;
-        pen_y += glyph->y_advance;
+        pen_x += glyph->x_advance * scale;
+        pen_y += glyph->y_advance * scale;
     }
+    for (size_t i = 0; scale > 1 && i < layout->face_count; i++)
+        FT_Set_Pixel_Sizes(layout->faces[i].face, 0, layout->pixel_size);
     return drawn;
 #else
     (void)layout; (void)result; (void)fb; (void)x; (void)baseline; (void)color;

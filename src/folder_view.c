@@ -149,14 +149,17 @@ static uint32_t selection_ink(uint32_t color) {
 static void small_icon(Fb *fb, int x, int y, const Item *item, const char *parent,
                        FolderItemPainter paint_icon, uint32_t background) {
     if (!paint_icon) return;
-    uint32_t pixels[32 * 32];
-    for (int i = 0; i < 32 * 32; i++) pixels[i] = background;
+    /* The 32-point icon is painted off screen and shown at half size. A HiDPI
+     * buffer paints it at half the render scale (rounded up), so 2x shows the
+     * icon's own 32 pixels in its 16 points instead of every other one. */
+    enum { SIDE = 32 * ((FB_MAX_SCALE + 1) / 2) };
+    static uint32_t pixels[SIDE * SIDE];
+    int k = (fb_scale(fb) + 1) / 2, side = 32 * k;
+    for (int i = 0; i < side * side; i++) pixels[i] = background;
     Fb icon;
-    fb_init(&icon, pixels, 32, 32);
+    fb_init_scaled(&icon, pixels, 32, 32, k);
     paint_icon(&icon, 0, 0, item, parent);
-    for (int row = 0; row < 16; row++)
-        for (int col = 0; col < 16; col++)
-            fb_fill(fb, x + col, y + row, 1, 1, pixels[row * 2 * 32 + col * 2]);
+    fb_blit(fb, x, y, 16, 16, pixels, side, side, fb_scale(fb) > 1 && side > 16 * fb_scale(fb) ? FB_BLIT_SMOOTH : 0);
 }
 
 void folder_view_draw_list(Fb *fb, const Window *w, const Layout *lay,

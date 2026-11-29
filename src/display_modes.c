@@ -2,6 +2,7 @@
 #include "control_panel_store.h"
 #include "control_panels.h"
 #include "app_switcher.h"
+#include "draw.h"
 
 #include <stddef.h>
 
@@ -88,6 +89,18 @@ void display_window_fit(int w, int h, int scale, int area_w, int area_h, int *ou
     if (area_h > 0 && wh > area_h) { ww = (int)((long long)ww * area_h / wh); wh = area_h; }
     *out_w = ww < 1 ? 1 : ww;
     *out_h = wh < 1 ? 1 : wh;
+}
+
+int display_render_scale(int w, int h, int drawable_w, int drawable_h, int forced, int max_side) {
+    if (w < 1 || h < 1) return 1;
+    int longest = w > h ? w : h, limit = FB_MAX_SCALE;
+    if (max_side <= 0 || max_side > FB_MAX_DEVICE) max_side = FB_MAX_DEVICE;
+    while (limit > 1 && (long long)longest * limit > max_side) limit--;
+    int scale = 1;
+    if (forced > 0) scale = forced;
+    else while (scale < limit && ((long long)w * scale + w / 32 < drawable_w ||
+                                  (long long)h * scale + h / 32 < drawable_h)) scale++;
+    return scale > limit ? limit : scale;
 }
 
 void display_point(int x, int y, int window_w, int window_h, int *out_x, int *out_y) {

@@ -66,7 +66,7 @@ void draw_guest_window(uint32_t *frame, const GuestWindow *window,
                               const uint32_t *pixels, int width, int height,
                               uint32_t state, const char *title, const char *message) {
     Fb fb;
-    fb_init(&fb, frame, OSPI_W, OSPI_H);
+    fb_init_screen(&fb, frame, OSPI_W, OSPI_H);
     fb_fill(&fb, window->x + 4, window->y + 4, window->w, window->h, 0xFF26304Au);
     fb_fill(&fb, window->x, window->y, window->w, window->h, C_WHITE);
     fb_frame(&fb, window->x, window->y, window->w, window->h, C_BLACK);
@@ -80,15 +80,9 @@ void draw_guest_window(uint32_t *frame, const GuestWindow *window,
     fb_fill(&fb, window->image_x, window->image_y, window->image_w,
             window->image_h, C_BLACK);
     if (pixels && width > 0 && height > 0) {
-        for (int y = 0; y < window->image_h; y++) {
-            int sy = y * height / window->image_h;
-            for (int x = 0; x < window->image_w; x++) {
-                int sx = x * width / window->image_w;
-                frame[(size_t)(window->image_y + y) * OSPI_W +
-                      (size_t)(window->image_x + x)] =
-                    pixels[(size_t)sy * (size_t)width + (size_t)sx];
-            }
-        }
+        /* Guest frames are pixels: nearest into the image rectangle at device resolution. */
+        fb_blit(&fb, window->image_x, window->image_y, window->image_w, window->image_h,
+                pixels, width, height, 0);
     } else if (state == RUNTIME_BRIDGE_FAILED && message && message[0]) {
         fb_text(&fb, window->image_x + 12, window->image_y + 18, C_WHITE, message);
     } else {

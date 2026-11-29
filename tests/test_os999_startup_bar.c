@@ -14,6 +14,7 @@ static int checks, failures;
 void fb_init(Fb *fb, uint32_t *px, int w, int h) {
     *fb = (Fb){.px = px, .w = w, .h = h};
 }
+void fb_init_screen(Fb *fb, uint32_t *px, int w, int h) { fb_init(fb, px, w, h); }
 void fb_fill(Fb *fb, int x, int y, int w, int h, uint32_t color) {
     for (int yy = y; yy < y + h; yy++) for (int xx = x; xx < x + w; xx++)
         if (xx >= 0 && yy >= 0 && xx < fb->w && yy < fb->h)

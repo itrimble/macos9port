@@ -122,7 +122,7 @@ int main(int argc, char **argv) {
         free(guest_pixels); desktop_display_close(&display); SDL_Quit();
         return 1;
     }
-    for (size_t i = 0; i < (size_t)OSPI_W * OSPI_H; i++) startup_desktop[i] = 0xFF3C4F70u;
+    for (size_t i = 0; i < desktop_display_pixels(&display); i++) startup_desktop[i] = 0xFF3C4F70u;
     int startup_quit = 0, startup_failed = 0, session_ready = 0;
     while (!session_ready || os999_startup_active(&startup)) {
         int retry_requested = 0;
@@ -172,7 +172,7 @@ int main(int argc, char **argv) {
         if (os999_startup_active(&startup))
             os999_startup_frame(&startup, SDL_GetTicks(), session_ready && !startup_failed,
                                 frame, startup_desktop, OSPI_W, OSPI_H);
-        else memcpy(frame, startup_desktop, (size_t)OSPI_W * OSPI_H * sizeof *frame);
+        else memcpy(frame, startup_desktop, desktop_display_pixels(&display) * sizeof *frame);
         desktop_display_present(&display);
         SDL_Delay(12);
     }
@@ -413,10 +413,11 @@ int main(int argc, char **argv) {
         }
         if (session_take_startup_preview(s) && startup_desktop)
             os999_startup_begin(&startup, SDL_GetTicks(), reduce_motion && strcmp(reduce_motion, "1") == 0);
-        if (desktop_display_sync(&display, s)) {   /* a new display mode: new buffers, re-place the guest */
+        int display_changed = desktop_display_sync(&display, s);
+        if (display_changed) {   /* a new display mode (1) or pixel density (2): new buffers */
             frame = display.frame; startup_desktop = display.backdrop;
-            if (guest_placed) guest_window_layout(&guest_window, guest_width, guest_height, 1, guest_width, guest_height);
-            guest_drag = 0;
+            if (display_changed == 1 && guest_placed) guest_window_layout(&guest_window, guest_width, guest_height, 1, guest_width, guest_height);
+            if (display_changed == 1) guest_drag = 0;
         }
         desktop_host_sync_present(s, ren, display.tex, volume, &boot_enabled);
         s->host_startup_enabled = boot_enabled;
@@ -436,7 +437,7 @@ int main(int argc, char **argv) {
         s->guest_bounds = guest_placed ? (Rect){guest_window.x, guest_window.y, guest_window.w, guest_window.h} : (Rect){0};
         browser_window_frame(s, win, frame, os999_startup_active(&startup));
         if (startup_desktop) memcpy(startup_desktop, frame,
-                                    (size_t)OSPI_W * OSPI_H * sizeof *frame);
+                                    desktop_display_pixels(&display) * sizeof *frame);
         if (os999_startup_active(&startup))
             os999_startup_frame(&startup, SDL_GetTicks(), 1, frame, startup_desktop,
                                 OSPI_W, OSPI_H);
@@ -444,15 +445,16 @@ int main(int argc, char **argv) {
             if (frame_dump_due(dump_at, &dump_next, SDL_GetTicks() - dump_t0)) {
                 char name[PATH_MAX];
                 if (frame_dump_name(dump, dump_next, name, sizeof name) == 0 &&
-                    frame_dump_write(name, frame, OSPI_W, OSPI_H) == 0)
+                    frame_dump_write(name, frame, OSPI_W * display.render, OSPI_H * display.render) == 0)
                     fprintf(stderr, "OS999: frame dump %s at %u ms\n", name,
                             (unsigned)(SDL_GetTicks() - dump_t0));
             }
         } else if (dump && !dumped && SDL_GetTicks() >= dump_after_ms) {
             FILE *f = fopen(dump, "wb");
             if (f) {
-                fprintf(f, "P6\n%d %d\n255\n", OSPI_W, OSPI_H);
-                for (int i = 0; i < OSPI_W * OSPI_H; i++) {
+                /* The dump is the frame as rendered: desktop size times the render scale. */
+                fprintf(f, "P6\n%d %d\n255\n", OSPI_W * display.render, OSPI_H * display.render);
+                for (size_t i = 0; i < desktop_display_pixels(&display); i++) {
                     unsigned char rgb[3] = {(unsigned char)(frame[i] >> 16), (unsigned char)(frame[i] >> 8),
                                             (unsigned char)frame[i]};
                     fwrite(rgb, 1, 3, f);

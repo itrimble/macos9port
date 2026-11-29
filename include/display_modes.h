@@ -39,6 +39,15 @@ void display_window_fit(int w, int h, int scale, int area_w, int area_h, int *ou
 /* A host-window point to desktop coordinates for a window of the given size. */
 void display_point(int x, int y, int window_w, int window_h, int *out_x, int *out_y);
 
+/* The render scale: device pixels per logical point of the
+ * frame buffer for a w x h desktop shown on a drawable of the given size. It is
+ * the smallest whole number that makes the buffer at least as large as the
+ * drawable (a shortfall under 1/32 is ignored), from 1 to FB_MAX_SCALE, and
+ * lowered until neither buffer side exceeds FB_MAX_DEVICE or `max_side` (the
+ * renderer's texture limit; 0 means none). `forced` above 0 replaces the
+ * measurement and is held to the same limits. */
+int display_render_scale(int w, int h, int drawable_w, int drawable_h, int forced, int max_side);
+
 /* Keep a window of width w reachable: its title bar stays below the menu bar
  * and above the bottom edge, and `grip` pixels of its width stay on the desktop. */
 void display_keep_reachable(int *x, int *y, int w, int grip);

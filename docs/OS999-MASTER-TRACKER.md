@@ -1,5 +1,93 @@
 # OS999 master tracker
 
+## Recovery review — 28 November 2026
+
+Review baseline: main `ba65c42`. Retained HEADs and staged trees are under
+`refs/os999-recovery/`; full dirty worktree snapshots and original indexes remain
+in `~/projects/macos9port-backups/cleanup-20261128/`. The snapshots share this
+Mac's filesystem. They are not off-device backups or evidence of a working build.
+
+The following compares each saved delta (saved HEAD to `neo-backup/` branch)
+against baseline main, file by file. “Exact” means Git could apply that file's
+patch in reverse to main's index. A non-exact patch needs review: it may already
+be present in newer form, be incomplete, or represent useful unintegrated work.
+Runtime volume data is not a candidate for a source commit.
+
+| Saved worktree | Exact files / changed files | Review outcome |
+| --- | ---: | --- |
+| browser-network-followup | 2 / 2 | Browser background-tab focus fix and regression test are in main. |
+| desktop-connections | 2 / 3 | Terminal scrollback copy and its test are in main; older checklist differs. |
+| dashboard-build-history | 7 / 13 | Build-progress components are present; remaining changes need review. |
+| control-integration | 5 / 13 | Scratch-disk safety, network labels and sound mute changes appear in later source and tests. |
+| desktop-integrated | 110 / 165 | Large overlapping integration snapshot; inspect non-exact files. |
+| desktop-loop | 17 / 63 | Older desktop snapshot; inspect non-exact files against later changes. |
+| hidpi | 0 / 30 | Recovered as a branch candidate; local headless suite and 1x/2x dummy-driver framebuffer dumps pass. Visual and device acceptance remain open. |
+| int-runtime | 0 / 1 | Saved TextEdit change uses undefined `rp`; do not apply. |
+| networking | 8 / 22 | Browser/networking files diverged; security review still required. |
+| quake-host | 414 / 549 | Large overlapping snapshot; inspect non-exact files and exclude game data. |
+| quake-host-integration | 0 / 9 | Arena demo launch and tests remain, with later private-data and retail support. |
+| r10-integration | 0 / 27 | WebKit/store-edition draft is absent from main; its download-path probe treats any `lstat` error as availability and does not reserve the name. Security and product review remain open. |
+| r8-integration | 0 / 1 | Wallpaper binary differs; provenance and intended version need review. |
+| sound | 0 / 4 | Media hooks and Amp icon appear in current source; later input and icon paths differ. |
+| telemetry | 0 / 3 | Old movie picker evolved into the shared in-window file dialog and tests. |
+| terminal-modern | 16 / 29 | Terminal and Tailscale work overlaps main; compare the remaining changes. |
+| browser-embed | not compared | Its saved untracked volume is user data, retained outside the candidate. |
+
+Seven of twelve saved missing-worktree index trees match a retained branch tip;
+five do not. Of those five, every changed file in `3ccea48f5c3b-1`,
+`715a82483aba-1` and `8786937e9fb6-1` has the same blob on main. The other two,
+`22315f1bc6b9-1` and `8fb52a0362e2-1` differ as full trees, but their staged
+patches against their own original commits reverse-apply exactly to current main
+(respectively five storage/checklist files and nine browser/documentation files).
+Patch or blob equality alone does not establish runtime acceptance.
+The 107 protected unreachable commits comprise 46 stash-index commits, 46 stash
+or WIP commits, seven agent baselines and eight other commits by subject. The 46
+WIP objects contain 28 distinct tracked patch IDs. Across 277 changed-path entries,
+66 individual patches reverse-apply exactly to main. The other 211 were reviewed
+as 51 distinct path/patch pairs across 34 files: 112 map to present or evolved
+source, 80 are historical documents, eight preserve an older audio-capture limit,
+six propose pausing a now-shared audio device, four describe changed context-menu
+focus timing, and one exposes the Get Info issue below. These are source-level
+judgments, not proof of runtime or device parity. Per-entry evidence is recorded
+in `~/projects/macos9port-backups/cleanup-20261128/stash-entry-review-20261128.json`
+(SHA-256 `c005c6709d814334330de408017246b788d5909e6e25a0e420f4f27bac4f4f00`).
+One WIP object has a third, untracked-file parent with two files (`936dbaea`);
+later NumToString source and tests exist on main but differ. Preserve these objects
+and do not push them without a data scan.
+
+Review finding: on non-Apple platforms, `src/desktop_commands.c` used to label
+`st_ctime` as Created, although Linux defines it as inode status-change time.
+The recovery candidate now reports unknown where birth time is unavailable.
+The saved menu-focus proposal also differs from today's tested
+behavior: Finder focus switches on New Folder selection, not when opening the
+context menu. The outcome is tested; visual acceptance of the timing is unverified.
+
+Five of the seven ordinary recovered commits have same-subject commits on main;
+matching subjects do not prove identical patches. Comparing `0b1ff583` with
+`5f18aa8` found only two trailing blank lines of difference in the resulting
+trees. Comparing `9ba199ab` with `54fe1f2` found one test change: main bounds the
+six-element `spots` array to six iterations instead of seven. The other recovered
+commits and non-exact WIP paths remain protected for review; no runtime acceptance
+is implied. Keep runtime data and guest software out of commits. Historical notes
+and snapshot paths below may describe removed worktrees.
+
+Additional WIP checks: main already contains the Finder context focus and Get
+Info changes (`1ce27945`), per-volume terminal-history test (now split into its
+own file), browser-helper staging (`953e197f`), writable save overlay and launch
+path (`7f5ad12f`), NumToString dispatch (`54daec9c`), and fixed-deadline bridge
+pacing (`e64f7c2e`). Timer callbacks use a later, bounded per-callback allowance
+rather than the older `cc7c184b` draft. Runtime audio capture permits 900 seconds,
+not the 300 in `0f16b12b`. The `b235381a` proposal to pause the entire desktop audio
+device is obsolete: the current shared device also serves OS999 Amp, so only
+system effects are suppressed. These are source comparisons, not new runtime,
+listening or gameplay acceptance; the remaining non-exact paths stay protected.
+
+Seven agent-baseline objects were also compared. `1838fd7b`'s INIT resource-fork
+context and cleanup and `4290ffbc`'s environment-trap dispatch appear in current
+source. `377729ab`, `82ef5fb7` and `ffa0503c` carry the same dashboard patch ID;
+main contains its manual-validation collection and test. These source matches do
+not establish behavior for every application or replace the full gate.
+
 ## Current integration status
 
 Build 45 is the promoted baseline as of 13 November 2026 (main `d4101cf`, pushed to origin).

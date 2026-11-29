@@ -6,7 +6,7 @@
 
 static void present(SDL_Renderer *ren, SDL_Texture *tex, const uint32_t *frame) {
     int rw = 0, rh = 0;
-    SDL_UpdateTexture(tex, NULL, frame, OSPI_W * (int)sizeof *frame);
+    SDL_UpdateTexture(tex, NULL, frame, OSPI_W * fb_screen_scale() * (int)sizeof *frame);
     SDL_RenderClear(ren);
     SDL_GetRendererOutputSize(ren, &rw, &rh);
     SDL_Rect dst = {0, 0, rw, rh};
@@ -34,7 +34,7 @@ static void run_overlay(ExtManager *m, SDL_Window *win, SDL_Renderer *ren, SDL_T
                 else if (ev.key.keysym.sym == SDLK_ESCAPE) m->done = 1;
             }
         }
-        fb_init(&fb, frame, OSPI_W, OSPI_H);
+        fb_init_screen(&fb, frame, OSPI_W, OSPI_H);
         fb_fill(&fb, 0, 0, OSPI_W, OSPI_H, C_DESK);
         fb_fill(&fb, panel.x, panel.y, panel.w, panel.h, C_MENU);
         fb_frame(&fb, panel.x, panel.y, panel.w, panel.h, C_BLACK);

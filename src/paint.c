@@ -469,7 +469,7 @@ static void paint_dialog(Fb *fb, const Session *s) {
 }
 
 void session_windows_paint_above(Session *s, uint32_t *px, int w, int h, int app) {
-    Fb fb; fb_init(&fb, px, w, h);
+    Fb fb; fb_init_screen(&fb, px, w, h);
     int cutoff = app ? finder_apps_rank(s, app) : 4;
     const SessionMediaHooks *media = session_media_hooks();
     for (int rank = cutoff - 1; rank >= 0; rank--) {
@@ -487,7 +487,7 @@ void session_windows_paint(Session *s, uint32_t *px, int w, int h) {
 void session_overlay_paint(Session *s, uint32_t *px, int w, int h) {
     menu_update(s);
     Fb fb;
-    fb_init(&fb, px, w, h);
+    fb_init_screen(&fb, px, w, h);
     if (appearance_panel_active()) appearance_panel_draw(s, &fb);
     if (s->media_focused && session_media_hooks() && session_media_hooks()->draw)
         session_media_hooks()->draw(s, &fb);

@@ -26,6 +26,8 @@ typedef struct FaceSlot {
     FT_Face face;
 #endif
     Glyph glyph[GLYPHS];
+    Glyph *hi;               /* the same characters rasterised at px * hi_scale for a HiDPI buffer */
+    int hi_scale, px;
     int ascent, descent, line_h;
     int shared;
     char path[PATH_MAX];
@@ -43,21 +45,11 @@ static int g_ready;
 static TypefacePathFilter g_filter;
 static void *g_filter_context;
 
+/* The 8x8 fallback is drawn in logical points, so a HiDPI buffer replicates it. */
 static void blit_rows(Fb *fb, int x, int y, uint32_t color, const uint8_t *rows) {
     for (int row = 0; row < 8; row++) {
         for (int col = 0; col < 8; col++) {
-            if (!(rows[row] & (uint8_t)(1u << col))) {
-                continue;
-            }
-            int px = x + col;
-            int py = y + row;
-            if (px < 0 || py < 0 || px >= fb->w || py >= fb->h) {
-                continue;
-            }
-            if (fb->clip && (px < fb->cx || py < fb->cy || px >= fb->cx + fb->cw || py >= fb->cy + fb->ch)) {
-                continue;
-            }
-            fb->px[py * fb->w + px] = color;
+            if (rows[row] & (uint8_t)(1u << col)) fb_fill(fb, x + col, y + row, 1, 1, color);
         }
     }
 }
@@ -99,9 +91,18 @@ static int utf8_one(const char *s, unsigned *cp, int *n) {
     return 1;
 }
 
-static Glyph *render_glyph(FaceSlot *slot, unsigned cp) {
+/* scale 1 fills the logical cache that layout measures with; a larger scale
+ * fills slot->hi with the same character at scale times the pixel size. */
+static Glyph *render_at(FaceSlot *slot, unsigned cp, int scale) {
     int idx = slot_of(cp);
-    Glyph *g = &slot->glyph[idx];
+    if (scale > 1 && slot->hi_scale != scale) {
+        for (int i = 0; slot->hi && i < GLYPHS; i++) free(slot->hi[i].alpha);
+        if (slot->hi) memset(slot->hi, 0, GLYPHS * sizeof *slot->hi);
+        else slot->hi = calloc(GLYPHS, sizeof *slot->hi);
+        slot->hi_scale = slot->hi ? scale : 0;
+        if (!slot->hi) return NULL;
+    }
+    Glyph *g = scale > 1 ? &slot->hi[idx] : &slot->glyph[idx];
     if (g->ready && g->cp == cp) return g;
     if (g->ready) { free(g->alpha); memset(g, 0, sizeof *g); }   /* the slot held another character */
     g->ready = 1;
@@ -112,9 +113,16 @@ static Glyph *render_glyph(FaceSlot *slot, unsigned cp) {
     }
     if (FT_Get_Char_Index(slot->face, cp) == 0 && cp != '?') {
         g->ready = 0;
-        return render_glyph(slot, '?');
+        return render_at(slot, '?', scale);
     }
-    if (FT_Load_Char(slot->face, cp, FT_LOAD_RENDER) != 0) {
+    /* A face with only fixed strikes cannot be resized: the caller then replicates the 1x glyph. */
+    if (scale > 1 && FT_Set_Pixel_Sizes(slot->face, 0, (FT_UInt)(slot->px * scale)) != 0) {
+        FT_Set_Pixel_Sizes(slot->face, 0, (FT_UInt)slot->px);
+        return g;
+    }
+    int failed = FT_Load_Char(slot->face, cp, FT_LOAD_RENDER) != 0;
+    if (scale > 1) FT_Set_Pixel_Sizes(slot->face, 0, (FT_UInt)slot->px);
+    if (failed) {
         return g;
     }
     FT_GlyphSlot gs = slot->face->glyph;
@@ -148,23 +156,47 @@ static Glyph *render_glyph(FaceSlot *slot, unsigned cp) {
     return g;
 }
 
+static Glyph *render_glyph(FaceSlot *slot, unsigned cp) { return render_at(slot, cp, 1); }
+
+/* x and y are device pixels. */
 static void blend(Fb *fb, int x, int y, uint32_t color, uint8_t cover) {
-    if (!fb || !fb->px || cover == 0 || x < 0 || y < 0 || x >= fb->w || y >= fb->h) {
+    uint32_t *at = cover ? fb_device_px(fb, x, y) : NULL;
+    if (!at) {
         return;
     }
-    if (fb->clip && (x < fb->cx || y < fb->cy || x >= fb->cx + fb->cw || y >= fb->cy + fb->ch)) {
-        return;
-    }
-    uint32_t dst = fb->px[y * fb->w + x];
+    uint32_t dst = *at;
     if (cover == 255) {
-        fb->px[y * fb->w + x] = color;
+        *at = color;
         return;
     }
     int inv = 255 - cover;
     uint32_t r = (((color >> 16) & 255) * cover + ((dst >> 16) & 255) * inv) / 255;
     uint32_t g = (((color >> 8) & 255) * cover + ((dst >> 8) & 255) * inv) / 255;
     uint32_t b = ((color & 255) * cover + (dst & 255) * inv) / 255;
-    fb->px[y * fb->w + x] = 0xFF000000u | (r << 16) | (g << 8) | b;
+    *at = 0xFF000000u | (r << 16) | (g << 8) | b;
+}
+
+/* Draw one character with its pen at logical (cx, y). On a HiDPI buffer the
+ * outline is rasterised at the device size and centred in the logical advance;
+ * without one the 1x bitmap is replicated. Returns 0 when nothing was drawn. */
+static int draw_glyph(Fb *fb, FaceSlot *slot, unsigned cp, int cx, int y, uint32_t color) {
+    int s = fb_scale(fb);
+    Glyph *g = render_glyph(slot, cp);
+    if (!g || !g->alpha || g->w <= 0) return 0;
+    Glyph *h = s > 1 ? render_at(slot, g->cp, s) : NULL;
+    if (h && h->alpha && h->w > 0) {
+        int left = cx * s + h->left + (g->advance * s - h->advance) / 2;
+        int top = (y + slot->ascent) * s - h->top;
+        for (int row = 0; row < h->h; row++)
+            for (int col = 0; col < h->w; col++)
+                blend(fb, left + col, top + row, color, h->alpha[row * h->w + col]);
+        return 1;
+    }
+    int left = (cx + g->left) * s, top = (y + slot->ascent - g->top) * s;
+    for (int row = 0; row < g->h * s; row++)
+        for (int col = 0; col < g->w * s; col++)
+            blend(fb, left + col, top + row, color, g->alpha[(row / s) * g->w + col / s]);
+    return 1;
 }
 
 static int load_face(FaceSlot *slot, const char *path, int px, int primary) {
@@ -177,6 +209,7 @@ static int load_face(FaceSlot *slot, const char *path, int px, int primary) {
         return 0;
     }
     slot->face = face;
+    slot->px = px;
     snprintf(slot->path, sizeof slot->path, "%s", path);
     slot->ascent = (int)(face->size->metrics.ascender >> 6);
     slot->descent = (int)(-(face->size->metrics.descender >> 6));
@@ -199,6 +232,8 @@ static int load_face(FaceSlot *slot, const char *path, int px, int primary) {
 static void release_face(FaceSlot *slot) {
     if (!slot) return;
     for (int i = 0; i < GLYPHS; i++) free(slot->glyph[i].alpha);
+    for (int i = 0; slot->hi && i < GLYPHS; i++) free(slot->hi[i].alpha);
+    free(slot->hi);
     if (slot->face) FT_Done_Face(slot->face);
     memset(slot, 0, sizeof *slot);
 }
@@ -410,16 +445,7 @@ void typeface_draw(void *fb_ptr, int body, int x, int y, uint32_t color, const c
             unsigned cp = 0;
             int n = 0;
             utf8_one(s, &cp, &n);
-            Glyph *g = render_glyph(slot, cp);
-            if (g && g->alpha && g->w > 0) {
-                int top = y + slot->ascent - g->top;
-                for (int row = 0; row < g->h; row++) {
-                    for (int col = 0; col < g->w; col++) {
-                        blend(fb, cx + g->left + col, top + row, color, g->alpha[row * g->w + col]);
-                    }
-                }
-                drew = 1;
-            }
+            drew = draw_glyph(fb, slot, cp, cx, y, color);
         }
 #endif
         if (!drew) {

@@ -382,18 +382,19 @@ void os999_startup_frame(Os999Startup *s, uint32_t now, int ready,
                          int width, int height) {
     if (!s || !pixels || width < 1 || height < 1) return;
     advance(s, now, ready);
-    Fb fb; fb_init(&fb, pixels, width, height);
+    /* width and height are logical; both buffers hold the screen render scale squared times as many pixels. */
+    Fb fb; fb_init_screen(&fb, pixels, width, height);
+    size_t count = (size_t)width * (size_t)height * (size_t)fb_scale(&fb) * (size_t)fb_scale(&fb);
     if (!os999_startup_active(s)) {
         os999_startup_release();
         if (desktop && desktop != pixels)
-            memcpy(pixels, desktop, (size_t)width * (size_t)height * sizeof *pixels);
+            memcpy(pixels, desktop, count * sizeof *pixels);
         return;
     }
     render_intro(&fb, s, now);
     if (s->phase == OS999_STARTUP_REVEAL && desktop) {
         double t = (double)(now - s->phase_started) / REVEAL_MS;
         if (t > 1.0) t = 1.0;
-        size_t count = (size_t)width * (size_t)height;
         for (size_t i = 0; i < count; i++) pixels[i] = mix(pixels[i], desktop[i], t);
     }
 }

@@ -19,11 +19,13 @@ int desktop_assets_load(const char *path) {
     ospi_icon_set_free(&icons);
     icons = next;
     attempted = 1;
+    desktop_assets_hd_reset(path);
     return 1;
 }
 
 void desktop_assets_reset(void) {
     ospi_icon_set_free(&icons);
+    desktop_assets_hd_reset(NULL);
     attempted = 0;
 }
 
@@ -60,6 +62,7 @@ int desktop_asset_draw(Fb *fb, int x, int y, const char *name) {
     if (!attempted) load_default();
     const OspiIcon *icon = ospi_icon_find(&icons, name);
     if (!icon) return 0;
+    if (fb_scale(fb) > 1 && desktop_asset_draw_hd(fb, x, y, name)) return 1;   /* smooth art above 1x */
     for (int row = 0; row < 32; row++) {
         for (int col = 0; col < 32; col++) {
             int bit = row * 32 + col;

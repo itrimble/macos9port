@@ -116,12 +116,6 @@ void movie_windows_tick(Session *s, uint32_t now_ms) {
     }
 }
 
-static void put_px(Fb *fb, int x, int y, uint32_t color) {
-    if (!fb || !fb->px || x < 0 || y < 0 || x >= fb->w || y >= fb->h) return;
-    if (fb->clip && (x < fb->cx || y < fb->cy || x >= fb->cx + fb->cw || y >= fb->cy + fb->ch)) return;
-    fb->px[y * fb->w + x] = color;
-}
-
 void movie_window_paint(Fb *fb, const Window *w) {
     MacMovie *movie = movie_of(w);
     if (!fb || !w || w->kind != WIN_MOVIE) return;
@@ -136,13 +130,7 @@ void movie_window_paint(Fb *fb, const Window *w) {
     const uint32_t *px = pixels_of(w, &fw, &fh);
     Rect picture, bar;
     if (px && geometry(w, &picture, &bar) == 0) {
-        for (int y = 0; y < picture.h; y++) {
-            int sy = (int)((long long)y * fh / picture.h);
-            for (int x = 0; x < picture.w; x++) {
-                int sx = (int)((long long)x * fw / picture.w);
-                put_px(fb, picture.x + x, picture.y + y, px[sy * fw + sx]);
-            }
-        }
+        fb_blit(fb, picture.x, picture.y, picture.w, picture.h, px, fw, fh, 0);   /* nearest, in device pixels */
         fb_fill(fb, bar.x, bar.y, bar.w, bar.h, C_TRACK);
         uint32_t dur = duration_of(w);
         uint32_t t = movie_window_time(w);

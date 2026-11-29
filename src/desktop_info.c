@@ -139,7 +139,8 @@ int desktop_info_paint(Fb *fb, const Window *w, const Layout *lay) {
     const int sizes[] = {12, 18, 24};
     y += 36;
     for (int row = 0; row < 3; row++) {
-        FT_Set_Pixel_Sizes(face, 0, sizes[row]); int pen = x;
+        int ds = fb_scale(fb);   /* the samples are rasterised at the render scale; pen is in device pixels */
+        FT_Set_Pixel_Sizes(face, 0, (FT_UInt)(sizes[row] * ds)); int pen = x * ds;
         for (const unsigned char *p = (const unsigned char *)sample; *p;) {
             unsigned long cp = *p++;
             int extra = cp >= 0xf0 ? 3 : cp >= 0xe0 ? 2 : cp >= 0xc0 ? 1 : 0;
@@ -150,7 +151,8 @@ int desktop_info_paint(Fb *fb, const Window *w, const Layout *lay) {
             if (g->bitmap.pixel_mode != FT_PIXEL_MODE_GRAY || g->bitmap.pitch < 0) continue;
             for (unsigned gy = 0; gy < g->bitmap.rows; gy++) for (unsigned gx = 0; gx < g->bitmap.width; gx++) {
                 unsigned a = g->bitmap.buffer[gy * g->bitmap.pitch + gx];
-                if (a) { unsigned c = 255 - a; fb_fill(fb, pen + g->bitmap_left + (int)gx, y - g->bitmap_top + (int)gy, 1, 1, 0xff000000u | c * 0x010101u); }
+                uint32_t *at = a ? fb_device_px(fb, pen + g->bitmap_left + (int)gx, y * ds - g->bitmap_top + (int)gy) : NULL;
+                if (at) { unsigned c = 255 - a; *at = 0xff000000u | c * 0x010101u; }
             }
             pen += (int)(g->advance.x >> 6);
         }

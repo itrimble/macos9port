@@ -432,3 +432,13 @@ build/test_desktop_menus: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop
 	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_menus.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_desktop_menus
+
+# HiDPI: scenes at render scales 1, 2 and 3 between guards, compared with the 1x frame.
+build/test_hidpi: $(CORE) $(STORAGE_A) src/desktop_guest.c $(STARTUP_SRC) tests/test_hidpi.c $(HDRS) include/desktop_guest.h assets/icons/c/ospi_icon_hd.h
+	mkdir -p build
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) src/desktop_guest.c $(STARTUP_SRC) tests/test_hidpi.c $(FT_LIBS) -lm $(NET_LIBS)
+
+test-hidpi: build/test_hidpi
+	./build/test_hidpi assets/icons/ospi-icons.icl8
+
+test: test-hidpi

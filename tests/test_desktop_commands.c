@@ -45,6 +45,10 @@ int main(void) {
     memset(w,0,sizeof *w); w->kind=WIN_FOLDER; w->nitems=1;
     strcpy(w->items[0].name,"One"); w->items[0].selected=1; w->items[0].kind=ITEM_FILE;
     info(s); assert(strstr(s->dialog_body,"3 bytes") && !strstr(s->dialog_body,root));
+#ifndef __APPLE__
+    /* POSIX ctime is metadata-change time, not a file's creation time. */
+    assert(strstr(s->dialog_body,"Created: unknown"));
+#endif
     w->items[0].selected=0; info(s); assert(strstr(s->dialog_body,"Volume"));
     snprintf(path,sizeof path,"%s/Link",root); assert(!symlink(outside,path));
     strcpy(w->items[0].name,"Link"); w->items[0].selected=1;

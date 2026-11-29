@@ -41,6 +41,17 @@ specification-only tests does not establish an implemented feature.
 - Run direct local builds/tests for this project, as Ian requested. Do not use
   the build orchestrator. Check tool currency; preserve active jobs and saves.
 
+## Recovery review — 28 November 2026
+
+The [master tracker](OS999-MASTER-TRACKER.md#recovery-review--28-november-2026)
+records the saved worktree comparison and protected recovery refs. The HiDPI
+branch candidate passes the local headless suite and SDL dummy-driver framebuffer
+dumps at 1x and 2x. Real-window appearance, device performance and integration-
+gate acceptance remain open. The 211 non-exact stash entries now have individual
+source-level dispositions in the local recovery audit; Get Info now reports creation
+time as unknown where a birth time is unavailable. Preserve other unreviewed snapshots and keep
+guest software, runtime volumes and secrets outside commits.
+
 ## Historical baseline
 
 See [the preserved baseline](DEVELOPMENT-BASELINE.md). Newer acceptance evidence follows below.

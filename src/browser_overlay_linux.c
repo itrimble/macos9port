@@ -1,4 +1,5 @@
 #include "browser_overlay.h"
+#include "draw.h"
 #include "runtime_bridge.h"
 
 #include <stdio.h>
@@ -64,14 +65,19 @@ void overlay_draw_cpu(int slot, uint32_t *frame, int fw, int fh, OverlayRect c) 
         g_h[slot] = h;
     }
     if (g_frames[slot] == 0) return;
+    /* fw, fh and c are logical. The page is rendered at one pixel per point
+     * here, so on a HiDPI buffer each of its pixels is replicated. */
     int cw = c.w < g_w[slot] ? c.w : g_w[slot], ch = c.h < g_h[slot] ? c.h : g_h[slot];
-    for (int y = 0; y < ch; y++) {
-        int ty = c.y + y;
-        if (ty < 0 || ty >= fh) continue;
-        for (int x = 0; x < cw; x++) {
-            int tx = c.x + x;
-            if (tx >= 0 && tx < fw)
-                frame[(size_t)ty * fw + tx] = 0xFF000000u | g_pixels[slot][(size_t)y * g_w[slot] + x];
+    int s = fb_screen_scale();
+    size_t stride = (size_t)fw * (size_t)s;
+    for (int y = 0; y < ch * s; y++) {
+        int ty = c.y * s + y;
+        if (ty < 0 || ty >= fh * s) continue;
+        for (int x = 0; x < cw * s; x++) {
+            int tx = c.x * s + x;
+            if (tx >= 0 && tx < fw * s)
+                frame[(size_t)ty * stride + tx] =
+                    0xFF000000u | g_pixels[slot][(size_t)(y / s) * g_w[slot] + (size_t)(x / s)];
         }
     }
 }

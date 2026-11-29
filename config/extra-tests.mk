@@ -12,8 +12,8 @@ build/test_mac_dialog_frame: $(RUNTIME_OBJ) tests/test_mac_dialog_frame.c $(RUNT
 
 test: build/test_mac_dialog_frame
 
-build/test_desktop_assets: tests/test_desktop_assets.c src/desktop_assets.c src/mac_icon_palette.c assets/icons/c/ospi_icon_set.c include/desktop_assets.h
-	$(CC) $(CFLAGS) tests/test_desktop_assets.c src/desktop_assets.c src/mac_icon_palette.c assets/icons/c/ospi_icon_set.c -o $@
+build/test_desktop_assets: tests/test_desktop_assets.c src/desktop_assets.c src/desktop_assets_hd.c src/mac_icon_palette.c assets/icons/c/ospi_icon_set.c assets/icons/c/ospi_icon_hd.c include/desktop_assets.h
+	$(CC) $(CFLAGS) tests/test_desktop_assets.c src/desktop_assets.c src/desktop_assets_hd.c src/mac_icon_palette.c assets/icons/c/ospi_icon_set.c assets/icons/c/ospi_icon_hd.c -o $@
 
 test: build/test_desktop_assets
 

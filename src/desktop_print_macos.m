@@ -2,6 +2,7 @@
 /* AppKit imports Carbon Rect; keep the desktop C layout distinct here. */
 #define Rect OspiRect
 #include "finder_print.h"
+#include "draw.h"
 #include "session_int.h"
 #undef Rect
 #include <math.h>
@@ -42,13 +43,15 @@ static NSView *make_view(const Session *s, const uint32_t *frame, int kind) {
     OspiRect r = s->print_rect;
     if (!frame || r.x < 0 || r.y < 0 || r.w < 1 || r.h < 1 || r.w > OSPI_W || r.h > OSPI_H ||
         r.x > OSPI_W - r.w || r.y > OSPI_H - r.h) return nil;
+    /* The frame holds the render scale squared times as many pixels as points: print them all. */
+    int ds = fb_screen_scale(), pw = r.w * ds, ph = r.h * ds;
     NSBitmapImageRep *bitmap = [[NSBitmapImageRep alloc] initWithBitmapDataPlanes:NULL
-        pixelsWide:r.w pixelsHigh:r.h bitsPerSample:8 samplesPerPixel:3 hasAlpha:NO
-        isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:r.w * 3 bitsPerPixel:24];
+        pixelsWide:pw pixelsHigh:ph bitsPerSample:8 samplesPerPixel:3 hasAlpha:NO
+        isPlanar:NO colorSpaceName:NSDeviceRGBColorSpace bytesPerRow:pw * 3 bitsPerPixel:24];
     if (!bitmap) return nil;
     unsigned char *pixels = bitmap.bitmapData;
-    for (int y = 0; y < r.h; y++) for (int x = 0; x < r.w; x++) {
-        uint32_t pixel = frame[(r.y + y) * OSPI_W + r.x + x];
+    for (int y = 0; y < ph; y++) for (int x = 0; x < pw; x++) {
+        uint32_t pixel = frame[(size_t)(r.y * ds + y) * ((size_t)OSPI_W * ds) + (size_t)(r.x * ds + x)];
         size_t index = (size_t)y * bitmap.bytesPerRow + x * 3;
         pixels[index] = (pixel >> 16) & 255; pixels[index + 1] = (pixel >> 8) & 255; pixels[index + 2] = pixel & 255;
     }
