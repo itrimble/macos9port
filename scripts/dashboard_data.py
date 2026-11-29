@@ -127,6 +127,8 @@ def collect(repo, state):
                     item['error'] = recorded_error or item['progress'].get('reason', 'Build stage failed')
             except (ValueError, OSError, KeyError, TypeError) as error:
                 item['progress_error'] = str(error)
+        if item.get('status') != 'failed':
+            item.pop('error', None)  # Older retries may retain a previous attempt's error.
         if item.get('status') == 'failed':
             alerts.append({'level': 'error', 'title': item.get('title', 'Integration failed'),
                            'detail': item.get('error', 'Inspect the retained build log')})

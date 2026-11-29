@@ -79,6 +79,13 @@ def main_clean(repo, expected):
             and not git(repo, 'status', '--porcelain', '--untracked-files=normal'))
 
 
+def clear_attempt(item):
+    # Old attempts retain their own run directories; don't report their outcome
+    # or progress as the result of a new attempt.
+    for key in ('error', 'completed', 'result', 'note', 'number', 'base', 'run', 'started'):
+        item.pop(key, None)
+
+
 def process(repo, state, gate):
     if (state / 'paused').exists():
         return
@@ -107,6 +114,7 @@ def process(repo, state, gate):
                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode
                    for dep in item['dependencies']):
                 continue
+            clear_attempt(item)
             item['attempts'] += 1
             # Serialized under the worker lock; numbers survive retries/restarts.
             counter = state / 'build-number.json'
@@ -235,6 +243,7 @@ def cli():
         item = json.loads(path.read_text())
         if item['status'] != 'failed':
             raise ValueError('Only failed submissions may be retried')
+        clear_attempt(item)
         item.update(status='ready')
         write_json(path, item)
     elif args.command == 'fingerprint':

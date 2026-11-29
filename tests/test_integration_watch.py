@@ -118,6 +118,27 @@ class QueueTests(unittest.TestCase):
         self.assertNotEqual(self.item()['run'], first['run'])
         self.assertTrue(Path(first['run']).exists())
 
+    def test_retry_clears_the_previous_failure(self):
+        self.submit()
+        passing_gate = self.gate.read_text()
+        self.gate.write_text('#!/bin/sh\nexit 7\n')
+        self.run_queue()
+        failed = self.item()
+        self.assertIn('error', failed)
+        old_run = Path(failed['run'])
+        failed['status'] = 'ready'
+        watch.write_json(self.state / 'queue' / (self.feature + '.json'), failed)
+        self.gate.write_text(passing_gate)
+        self.run_queue()
+        retried = self.item()
+        self.assertEqual(retried['status'], 'merged')
+        self.assertNotIn('error', retried)
+        self.assertNotEqual(retried['run'], str(old_run))
+        self.assertTrue(old_run.exists())
+        stale = {'status': 'failed', 'error': 'old', 'run': str(old_run), 'completed': 1}
+        watch.clear_attempt(stale)
+        self.assertEqual(stale, {'status': 'failed'})
+
     def test_watch_exposes_dirty_main_without_building(self):
         self.submit()
         (self.repo / 'base').write_text('unsaved')

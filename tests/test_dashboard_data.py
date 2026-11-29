@@ -84,5 +84,19 @@ class EvidenceTests(unittest.TestCase):
             (run / 'build-state.json').write_text(json.dumps(record))
             self.assertEqual(collect(root, state)['builds'][0]['error'], 'Gate exited with status 2')
 
+    def test_old_retry_error_is_not_shown_for_running_or_merged_build(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / 'docs').mkdir()
+            (root / 'docs/DEVELOPMENT-CHECKLIST.md').write_text('- [ ] V01 Open\n')
+            state = root / 'state'
+            (state / 'queue').mkdir(parents=True)
+            path = state / 'queue/retry.json'
+            for status in ('ready', 'running', 'merged'):
+                record = {'number': 52, 'status': status, 'error': 'old attempt failed'}
+                path.write_text(json.dumps(record))
+                self.assertNotIn('error', collect(root, state)['builds'][0])
+                self.assertIn('error', json.loads(path.read_text()))
+
 if __name__ == '__main__':
     unittest.main()
