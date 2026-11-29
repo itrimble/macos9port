@@ -14,6 +14,7 @@ ifeq ($(OS999_ENABLE_TEST_HOOKS),1)
 CFLAGS += -DOS999_ENABLE_TEST_HOOKS=1
 endif
 ifneq ($(strip $(OS999_BUILD_NUMBER)),)
+export OS999_BUILD_NUMBER
 CFLAGS += -DOS999_BUILD_NUMBER=$(OS999_BUILD_NUMBER)
 endif
 SDL_CFLAGS := $(shell pkg-config --cflags sdl2 2>/dev/null)
@@ -405,7 +406,7 @@ test: build/test_os999_startup build/test_os999_startup_bar build/test_ospi buil
 	./build/test_mac_movie
 	./build/test_movie_window
 
-app: build/ospi build/ospi-runtime build/os999-tailnet macos/Info.plist wallpapers
+app: build/ospi build/ospi-runtime build/os999-tailnet macos/Info.plist scripts/bundle-version.py wallpapers
 	rm -rf "$(APP_BUNDLE)"
 	mkdir -p "$(APP_BUNDLE)/Contents/MacOS" "$(APP_BUNDLE)/Contents/Resources/Fonts"
 	cp build/ospi "$(APP_BUNDLE)/Contents/MacOS/ospi"
@@ -424,6 +425,7 @@ app: build/ospi build/ospi-runtime build/os999-tailnet macos/Info.plist wallpape
 	cp build/wallpapers/*.bmp "$(APP_BUNDLE)/Contents/Resources/wallpapers/"
 	cp assets/icons/ospi-icons.icl8 "$(APP_BUNDLE)/Contents/Resources/"
 	cp macos/Info.plist "$(APP_BUNDLE)/Contents/Info.plist"
+	python3 scripts/bundle-version.py "$(APP_BUNDLE)/Contents/Info.plist"
 	printf 'APPL????' > "$(APP_BUNDLE)/Contents/PkgInfo"
 	@if [ -f "$(QUAKE_BUILD)/arena111-package.json" ]; then python3 scripts/quake_package.py "$(QUAKE_BUILD)" "$(APP_BUNDLE)/Contents/Resources/Quake3"; elif [ -d "$(APP_BUNDLE)/Contents/Resources/Quake3" ]; then codesign --force --sign - "$(APP_BUNDLE)/Contents/Resources/Quake3/baseq3/"*.so; fi
 	@if [ -d "$(APP_BUNDLE)/Contents/Resources/Quake3" ]; then codesign --force --sign - "$(APP_BUNDLE)/Contents/Resources/Quake3/quake3"; fi

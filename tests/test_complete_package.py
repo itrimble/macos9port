@@ -1,5 +1,6 @@
 """Exercise real Mach-O dependency metadata used by standalone packaging."""
 import importlib.util
+import plistlib
 from pathlib import Path
 import subprocess
 import tempfile
@@ -9,9 +10,28 @@ SPEC = importlib.util.spec_from_file_location(
     'complete_package', Path(__file__).resolve().parents[1] / 'scripts/complete-package.py')
 PACKAGE = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(PACKAGE)
+VERSION_SPEC = importlib.util.spec_from_file_location(
+    'bundle_version', Path(__file__).resolve().parents[1] / 'scripts/bundle-version.py')
+VERSION = importlib.util.module_from_spec(VERSION_SPEC)
+VERSION_SPEC.loader.exec_module(VERSION)
 
 
 class DependencyTests(unittest.TestCase):
+    def test_numbered_bundle_metadata_preserves_release_version(self):
+        with tempfile.TemporaryDirectory(prefix='os999-version-test-') as directory:
+            path = Path(directory) / 'Info.plist'
+            original = {'CFBundleVersion': '1.1.0', 'CFBundleShortVersionString': '1.1.0'}
+            path.write_bytes(plistlib.dumps(original))
+            VERSION.stamp(path, '')
+            self.assertEqual(plistlib.loads(path.read_bytes()), original)
+            VERSION.stamp(path, '53')
+            self.assertEqual(plistlib.loads(path.read_bytes()),
+                             {'CFBundleVersion': '53', 'CFBundleShortVersionString': '1.1.0'})
+            for invalid in ('0', '01', '-1', '1;exit', '１', '9' * 19):
+                with self.assertRaises(ValueError):
+                    VERSION.stamp(path, invalid)
+                self.assertEqual(plistlib.loads(path.read_bytes())['CFBundleVersion'], '53')
+
     def test_transitive_rpath_and_parenthesized_helper(self):
         with tempfile.TemporaryDirectory(prefix='os999-packaging-test-') as directory:
             root = Path(directory)
