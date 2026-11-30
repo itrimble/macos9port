@@ -152,9 +152,9 @@ test: build/test_launch_profile
 build/test_legacy_pointers: $(RUNTIME_OBJ) tests/test_legacy_pointers.c include/guest_memory.h $(RUNTIME_HDRS) $(CPUOBJ)
 	$(CC) $(CFLAGS) $(CPUFLAGS) $(RUNTIME_OBJ) tests/test_legacy_pointers.c $(CPUOBJ) -lm $(FT_LIBS) -o $@
 test: build/test_legacy_pointers
-build/test_app_mode: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_app_mode.c include/app_mode.h include/compat_known.h $(HDRS) $(STARTUP_HDR)
+build/test_app_mode: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_app_mode.c include/app_mode.h include/compat_known.h $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_app_mode.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_app_mode.c $(FT_LIBS) -lm $(NET_LIBS)
 test: build/test_app_mode
 
 # Bridge under ASan/UBSan: only the heap, bridge and test are instrumented; the rest of the runtime is the normal build.

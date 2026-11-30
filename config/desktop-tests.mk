@@ -1,6 +1,6 @@
 # Desktop integration, storage and networking test targets. Included from Makefile.
-build/test_finder_refresh: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_refresh.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_refresh.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_finder_refresh: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_refresh.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_refresh.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-finder-refresh
 test-finder-refresh: build/test_finder_refresh
 	./build/test_finder_refresh
@@ -14,8 +14,8 @@ test-browser-menu-composition: build/test_browser_menu_composition
 	./build/test_browser_menu_composition
 test: test-browser-menu-composition
 
-build/test_appearance: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_appearance.c $(HDRS) $(STARTUP_HDR)
-	$(CC) $(CFLAGS) -o $@ $(filter-out src/desktop_wallpaper.c,$(CORE) $(STORAGE_LINK)) $(STARTUP_SRC) tests/test_appearance.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_appearance: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_appearance.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(filter-out build/core/src/desktop_wallpaper.o,$(CORE_OBJS) $(STORAGE_LINK)) $(STARTUP_SRC) tests/test_appearance.c $(FT_LIBS) -lm $(NET_LIBS)
 
 build/test_mac_containers: src/mac_resource.c tests/test_mac_containers.c include/mac_resource.h
 	$(CC) $(CFLAGS) -o $@ src/mac_resource.c tests/test_mac_containers.c
@@ -62,8 +62,8 @@ build/test_desktop_context: src/desktop_theme.c src/desktop_context.c src/geom.c
 
 test: build/test_desktop_context
 
-build/test_desktop_controls: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_controls.c $(HDRS)
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_controls.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_desktop_controls: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_controls.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_controls.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_desktop_controls
 
@@ -75,8 +75,8 @@ test: build/test_desktop_icon_map
 build/test_desktop_theme: src/desktop_theme.c tests/test_desktop_theme.c include/desktop_theme.h
 	$(CC) $(CFLAGS) -o $@ src/desktop_theme.c tests/test_desktop_theme.c
 
-build/test_theme_integration: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_theme_integration.c $(HDRS)
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_theme_integration.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_theme_integration: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_theme_integration.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_theme_integration.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_desktop_theme build/test_theme_integration
 
@@ -88,13 +88,13 @@ build/test_menu_navigation: src/menu_navigation.c tests/test_menu_navigation.c $
 
 test: build/test_desktop_commands build/test_menu_navigation
 
-build/test_folder_view: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_folder_view.c $(HDRS)
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_folder_view.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_folder_view: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_folder_view.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_folder_view.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_folder_view
 
-build/test_menu_integration: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_menu_integration.c $(HDRS)
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_menu_integration.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_menu_integration: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_menu_integration.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_menu_integration.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_menu_integration
 
@@ -113,13 +113,13 @@ test: test-net
 # Bluetooth stack (bluetooth/bluetooth.mk): HCI, L2CAP, RFCOMM and BNEP.
 include bluetooth/bluetooth.mk
 test: test-bluetooth
-build/test_terminal: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_terminal.c $(HDRS)
+build/test_terminal: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_terminal.c $(HDRS) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_terminal.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_terminal.c $(FT_LIBS) -lm $(NET_LIBS)
 
-build/test_terminal_history: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_terminal_history.c $(HDRS)
+build/test_terminal_history: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_terminal_history.c $(HDRS) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_terminal_history.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_terminal_history.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_terminal build/test_terminal_history
 
@@ -140,19 +140,19 @@ build/test_finder_files: $(FINDER_VOLUME_SRC) tests/test_finder_files.c src/find
 	$(CC) $(CFLAGS) $(FINDER_VOLUME_SRC) tests/test_finder_files.c src/finder_files.c src/finder_alias.c src/archive_fs.c src/volume_capacity.c -o $@
 test: build/test_finder_files
 
-build/test_finder_desktop: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_desktop.c $(HDRS)
+build/test_finder_desktop: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_desktop.c $(HDRS) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_desktop.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_desktop.c $(FT_LIBS) -lm $(NET_LIBS)
 test: build/test_finder_desktop
 
-build/test_finder_state: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_state.c $(HDRS)
+build/test_finder_state: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_state.c $(HDRS) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_state.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_state.c $(FT_LIBS) -lm $(NET_LIBS)
 test: build/test_finder_state
 
-build/test_finder_interaction: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_interaction.c $(HDRS)
+build/test_finder_interaction: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_interaction.c $(HDRS) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_interaction.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_interaction.c $(FT_LIBS) -lm $(NET_LIBS)
 test: build/test_finder_interaction
 
 ifeq ($(shell uname -s),Darwin)
@@ -171,67 +171,67 @@ test-print-pdf: build/test_print_pdf
 endif
 
 # Folder capacities, bulk selection and journal ownership.
-build/test_folder_capacity: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_folder_capacity.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_folder_capacity.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_folder_capacity: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_folder_capacity.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_folder_capacity.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-folder-capacity
 test-folder-capacity: build/test_folder_capacity
 	./build/test_folder_capacity
 test: test-folder-capacity
 
-build/test_search_clipboard_capacity: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_search_clipboard_capacity.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_search_clipboard_capacity.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_search_clipboard_capacity: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_search_clipboard_capacity.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_search_clipboard_capacity.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-search-clipboard-capacity
 test-search-clipboard-capacity: build/test_search_clipboard_capacity
 	./build/test_search_clipboard_capacity
 test: test-search-clipboard-capacity
 
-build/test_app_switching: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_app_switching.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_app_switching.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_app_switching: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_app_switching.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_app_switching.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-app-switching
 test-app-switching: build/test_app_switching
 	./build/test_app_switching
 test: test-app-switching
 
-build/test_app_stack: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_app_stack.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_app_stack.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_app_stack: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_app_stack.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_app_stack.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-app-stack
 test-app-stack: build/test_app_stack
 	./build/test_app_stack
 test: test-app-stack
 
-build/test_app_switcher: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_app_switcher.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_app_switcher.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_app_switcher: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_app_switcher.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_app_switcher.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-app-switcher
 test-app-switcher: build/test_app_switcher
 	./build/test_app_switcher
 test: test-app-switcher
 
 
-build/test_finder_spring: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_spring.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_spring.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_finder_spring: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_spring.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_spring.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-finder-spring
 test-finder-spring: build/test_finder_spring
 	./build/test_finder_spring
 test: test-finder-spring
 
 
-build/test_finder_labels: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_labels.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_labels.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_finder_labels: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_labels.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_labels.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-finder-labels
 test-finder-labels: build/test_finder_labels
 	./build/test_finder_labels
 test: test-finder-labels
 
 
-build/test_finder_preferences: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_preferences.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_preferences.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_finder_preferences: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_preferences.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_preferences.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-finder-preferences
 test-finder-preferences: build/test_finder_preferences
 	./build/test_finder_preferences
 test: test-finder-preferences
 
-build/test_desktop_surface: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_surface.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_surface.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_desktop_surface: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_surface.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_surface.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-desktop-surface
 test-desktop-surface: build/test_desktop_surface
 	./build/test_desktop_surface
@@ -246,8 +246,8 @@ test: test-icon-position
 
 build/test_system_icon_positions: src/system_icon_positions.c tests/test_system_icon_positions.c include/system_icon_positions.h include/volume_directory.h include/ospi.h
 	$(CC) $(CFLAGS) -o $@ src/system_icon_positions.c tests/test_system_icon_positions.c
-build/test_system_icon_drag: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_system_icon_drag.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_system_icon_drag.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_system_icon_drag: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_system_icon_drag.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_system_icon_drag.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-system-icons
 test-system-icons: build/test_system_icon_positions build/test_system_icon_drag
 	./build/test_system_icon_positions
@@ -318,9 +318,9 @@ test-desktop-bt-host: build/test_desktop_bt_host
 test: test-desktop-bt-host
 
 # Bluetooth panel and its manager-backed source; fake source and fake driver only.
-build/test_cdev_bluetooth: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_cdev_bluetooth.c include/cdev_bluetooth.h $(HDRS) $(STARTUP_HDR)
+build/test_cdev_bluetooth: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_cdev_bluetooth.c include/cdev_bluetooth.h $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_cdev_bluetooth.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_cdev_bluetooth.c $(FT_LIBS) -lm $(NET_LIBS)
 build/test_desktop_bt_view: tests/test_desktop_bt_view.c src/desktop_bt_view.c src/desktop_bluetooth.c src/desktop_guestnet.c src/desktop_bt_none.c include/desktop_bt_view.h include/cdev_bluetooth.h $(DESKTOP_BT_HDR) $(NET_OUT)/libos999net.a $(BT_OUT)/libos999bt.a
 	$(CC) $(CFLAGS) $(BT_INC) -DOS999_DESKTOP_BLUETOOTH -o $@ tests/test_desktop_bt_view.c src/desktop_bt_view.c src/desktop_bluetooth.c src/desktop_guestnet.c src/desktop_bt_none.c $(BT_OUT)/libos999bt.a $(NET_OUT)/libos999net.a $(GUEST_NET_LIBS)
 .PHONY: test-cdev-bluetooth
@@ -338,13 +338,13 @@ build/fixture_cdev.so: tests/fixture_cdev_plugin.c include/os999_cdev.h include/
 	mkdir -p build
 	$(CC) $(CFLAGS) -shared -fPIC tests/fixture_cdev_plugin.c -o $@
 
-build/test_controlpanels: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_controlpanels.c $(HDRS) $(STARTUP_HDR)
+build/test_controlpanels: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_controlpanels.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_controlpanels.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_controlpanels.c $(FT_LIBS) -lm $(NET_LIBS)
 
-build/test_controlpanels_fx: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_controlpanels_fx.c $(HDRS) include/os999_startup.h
+build/test_controlpanels_fx: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_controlpanels_fx.c $(HDRS) include/os999_startup.h $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_controlpanels_fx.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_controlpanels_fx.c $(FT_LIBS) -lm $(NET_LIBS)
 
 .PHONY: test-controlpanels
 test-controlpanels: build/test_controlpanels build/test_controlpanels_fx build/test_mac_memory build/fixture_cdev.so
@@ -371,8 +371,8 @@ test-controlpanels-safety: build/test_ramdisk_safety build/test_controlpanels_st
 	./build/test_ramdisk_safety
 	./build/test_controlpanels_storage_safety
 
-build/test_native_apps: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_native_apps.c $(HDRS) build/os999-tailnet
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_native_apps.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_native_apps: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_native_apps.c $(HDRS) build/os999-tailnet $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_native_apps.c $(FT_LIBS) -lm $(NET_LIBS)
 .PHONY: test-native-apps
 test-native-apps: build/test_native_apps
 	./build/test_native_apps
@@ -383,60 +383,60 @@ build/test_native_host: $(QT_LIFECYCLE_SRC) $(STORAGE_A) tests/test_native_host.
 	$(CC) $(CFLAGS) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) -o $@ $(QT_LIFECYCLE_SRC) $(STORAGE_LINK) tests/test_native_host.c $(SDL_LIBS) $(FFMPEG_LIBS) $(FT_LIBS) $(NET_LIBS) -pthread -lm
 test-native-apps: build/test_native_host
 
-build/test_documents: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_documents.c $(HDRS)
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_documents.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_documents: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_documents.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_documents.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test-documents: build/test_documents
 	./build/test_documents
 
 test: test-documents
 
-build/test_desktop_info: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_info.c $(HDRS) include/desktop_info.h
+build/test_desktop_info: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_info.c $(HDRS) include/desktop_info.h $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_info.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_info.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test-desktop-info: build/test_desktop_info
 	./build/test_desktop_info
 
 test: test-desktop-info
 
-build/test_telemetry: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_telemetry.c $(HDRS)
+build/test_telemetry: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_telemetry.c $(HDRS) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_telemetry.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_telemetry.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_telemetry
 
-build/test_movie_picker: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_movie_picker.c $(HDRS)
+build/test_movie_picker: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_movie_picker.c $(HDRS) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_movie_picker.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_movie_picker.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_movie_picker
 
 # Display modes: every desktop size painted between guards, narrow menu bar, live switch, persistence.
-build/test_display_modes: $(CORE) $(STORAGE_A) src/desktop_guest.c $(STARTUP_SRC) tests/test_display_modes.c $(HDRS) include/desktop_guest.h src/control_panels_int.h
+build/test_display_modes: $(CORE) $(STORAGE_A) src/desktop_guest.c $(STARTUP_SRC) tests/test_display_modes.c $(HDRS) include/desktop_guest.h src/control_panels_int.h $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) src/desktop_guest.c $(STARTUP_SRC) tests/test_display_modes.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) src/desktop_guest.c $(STARTUP_SRC) tests/test_display_modes.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test-display-modes: build/test_display_modes
 	./build/test_display_modes
 
 test: test-display-modes
 
-build/test_file_dialog: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_file_dialog.c $(HDRS)
+build/test_file_dialog: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_file_dialog.c $(HDRS) $(CORE_OBJS)
 	@mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_file_dialog.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_file_dialog.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_file_dialog
 
-build/test_desktop_menus: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_menus.c $(HDRS)
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_menus.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_desktop_menus: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_menus.c $(HDRS) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_menus.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_desktop_menus
 
 # HiDPI: scenes at render scales 1, 2 and 3 between guards, compared with the 1x frame.
-build/test_hidpi: $(CORE) $(STORAGE_A) src/desktop_guest.c $(STARTUP_SRC) tests/test_hidpi.c $(HDRS) include/desktop_guest.h assets/icons/c/ospi_icon_hd.h
+build/test_hidpi: $(CORE) $(STORAGE_A) src/desktop_guest.c $(STARTUP_SRC) tests/test_hidpi.c $(HDRS) include/desktop_guest.h assets/icons/c/ospi_icon_hd.h $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) src/desktop_guest.c $(STARTUP_SRC) tests/test_hidpi.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) src/desktop_guest.c $(STARTUP_SRC) tests/test_hidpi.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test-hidpi: build/test_hidpi
 	./build/test_hidpi assets/icons/ospi-icons.icl8

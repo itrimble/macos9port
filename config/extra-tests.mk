@@ -27,14 +27,14 @@ build/test_audio_engine: tests/test_audio_engine.c tests/test_media_app.c $(CORE
 
 test: build/test_audio_engine
 
-build/test_desktop_guest: $(CORE) $(STORAGE_A) src/desktop_guest.c $(STARTUP_SRC) tests/test_desktop_guest.c $(HDRS) include/desktop_guest.h $(STARTUP_HDR)
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) src/desktop_guest.c $(STARTUP_SRC) tests/test_desktop_guest.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_desktop_guest: $(CORE) $(STORAGE_A) src/desktop_guest.c $(STARTUP_SRC) tests/test_desktop_guest.c $(HDRS) include/desktop_guest.h $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) src/desktop_guest.c $(STARTUP_SRC) tests/test_desktop_guest.c $(FT_LIBS) -lm $(NET_LIBS)
 
-build/test_archive_fs: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_archive_fs.c $(HDRS) $(STARTUP_HDR)
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_archive_fs.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_archive_fs: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_archive_fs.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_archive_fs.c $(FT_LIBS) -lm $(NET_LIBS)
 
-build/test_desktop_session_ui: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_session_ui.c $(HDRS) $(STARTUP_HDR)
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_session_ui.c $(FT_LIBS) -lm $(NET_LIBS)
+build/test_desktop_session_ui: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_session_ui.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_session_ui.c $(FT_LIBS) -lm $(NET_LIBS)
 
 build/test_runtime_audio: $(RUNTIME_OBJ) src/runtime_audio.c tests/test_runtime_audio.c $(RUNTIME_HDRS) $(CPUOBJ)
 	$(CC) $(CFLAGS) $(CPUFLAGS) $(SDL_CFLAGS) $(RUNTIME_OBJ) src/runtime_audio.c tests/test_runtime_audio.c $(CPUOBJ) $(SDL_LIBS) -lm $(FT_LIBS) -o $@
@@ -55,9 +55,9 @@ test-wallpapers: wallpapers build/test_desktop_wallpaper
 
 include config/desktop-tests.mk
 
-build/test_finder_edit: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_edit.c $(HDRS)
+build/test_finder_edit: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_finder_edit.c $(HDRS) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_edit.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_finder_edit.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_finder_edit
 
@@ -82,9 +82,9 @@ build/test_quake_launch: src/quake_launch.c src/quake_data.c tests/test_quake_la
 
 test: build/test_quake_launch
 
-build/test_quake_pick: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_quake_pick.c $(HDRS)
+build/test_quake_pick: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_quake_pick.c $(HDRS) $(CORE_OBJS)
 	@mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_quake_pick.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_quake_pick.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_quake_pick
 include config/extensions-tests.mk

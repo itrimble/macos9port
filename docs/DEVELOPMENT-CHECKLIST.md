@@ -52,6 +52,11 @@ source-level dispositions in the local recovery audit; Get Info now reports crea
 time as unknown where a birth time is unavailable. Preserve other unreviewed snapshots and keep
 guest software, runtime volumes and secrets outside commits.
 
+The gate-speed candidate shares headless test objects and can reuse verified
+SDL and browser outputs from passing gates. On 28 November its clean local
+`make -j2 test all` passed in 198 seconds; the full integration gate and a
+comparable cold-versus-warm gate timing remain pending due to low disk space.
+
 ## Historical baseline
 
 See [the preserved baseline](DEVELOPMENT-BASELINE.md). Newer acceptance evidence follows below.

@@ -1,4 +1,5 @@
 APP_BUNDLE ?= build/OS999.app
+.DEFAULT_GOAL := all
 # Quake III (GPL-2) is built in its own repository and only copied into the bundle.
 QUAKE_SRC ?= ../macos9port-quake-embedded
 QUAKE_BUILD ?= $(QUAKE_SRC)/build/darwin
@@ -64,6 +65,20 @@ TEXT_RENDER_SRC := src/text.c src/typeface.c src/typeface_discovery.c src/typefa
 include config/core-sources.mk
 HDRS := include/display_modes.h include/ext_ui.h include/ext_registry.h include/desktop_info.h include/notes.h src/volume_documents.h include/sound_preferences.h include/native_apps.h include/native_settings.h include/control_panel_store.h include/os999_cdev.h include/control_panels.h src/cdev_ui.h src/control_panels_int.h include/movie_host.h src/install_int.h include/application_probe.h include/quake_launch.h include/term_font.h include/tailnet.h include/finder_edit.h include/app_switcher.h include/desktop_gesture.h include/finder_apps.h include/finder_print.h include/finder_recent.h include/finder_batch.h include/finder_drag.h include/finder_selection.h include/finder_popup.h include/finder_state.h include/finder_settings.h include/finder_search.h include/finder_files.h include/desktop_finder.h include/modern_network.h include/folder_navigation.h include/desktop_commands.h include/desktop_help.h include/desktop_menu_status.h include/menu_navigation.h include/folder_view.h include/desktop_theme.h include/appearance_panel.h include/desktop_context.h include/desktop_wallpaper.h src/desktop_wallpaper_catalog.h include/desktop_assets.h assets/icons/c/ospi_icon_set.h include/ospi.h include/draw.h src/session_int.h include/native_launch.h include/mac_resource.h include/archive_fs.h include/mac_icon.h include/runtime_bridge.h include/term.h include/mac_movie.h include/movie_window.h include/font_book.h include/font_book_window.h include/text_layout.h include/text_system.h
 
+# Headless tests share the same desktop core. Keep variant-specific recipes and
+# the SDL application on their own compile paths.
+CORE_OBJS := $(patsubst %.c,build/core/%.o,$(CORE))
+export OS999_CORE_CC := $(CC)
+export OS999_CORE_CFLAGS := $(CFLAGS)
+.PHONY: FORCE_CORE_FLAGS
+build/core/.flags: FORCE_CORE_FLAGS scripts/core-flags-stamp.py
+	@mkdir -p $(dir $@)
+	@python3 scripts/core-flags-stamp.py $@
+build/core/%.o: %.c $(HDRS) Makefile config/core-sources.mk build/core/.flags
+	@mkdir -p $(dir $@)
+	$(CC) $(CFLAGS) -Isrc -MMD -MP -c $< -o $@
+-include $(CORE_OBJS:.o=.d)
+
 PRINT_HOST := src/desktop_print_stub.c
 SHORTCUT_HOST := src/desktop_shortcuts_stub.c
 ifeq ($(shell uname -s),Darwin)
@@ -101,18 +116,18 @@ build/test_os999_startup_bar: $(STARTUP_SRC) src/font.c tests/test_os999_startup
 	mkdir -p build
 	$(CC) $(CFLAGS) -o $@ $(STARTUP_SRC) src/font.c tests/test_os999_startup_bar.c -lm
 
-build/test_ospi: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_ospi.c $(HDRS) $(STARTUP_HDR)
+build/test_ospi: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_ospi.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_ospi.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_ospi.c $(FT_LIBS) -lm $(NET_LIBS)
 
-build/test_fontbook: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_fontbook.c $(HDRS) include/os999_startup.h
+build/test_fontbook: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_fontbook.c $(HDRS) include/os999_startup.h $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_fontbook.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_fontbook.c $(FT_LIBS) -lm $(NET_LIBS)
 
 .PHONY: test-fontbook
-build/test_fontbook_host: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_fontbook_host.c $(HDRS) include/os999_startup.h
+build/test_fontbook_host: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_fontbook_host.c $(HDRS) include/os999_startup.h $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_fontbook_host.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_fontbook_host.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test-fontbook: build/test_fontbook build/test_fontbook_host build/test_text_layout
 	./build/test_fontbook
@@ -132,17 +147,17 @@ build/test_mac_movie: src/mac_movie.c src/mac_movie_play.c tests/test_mac_movie.
 	mkdir -p build
 	$(CC) $(CFLAGS) -o $@ src/mac_movie.c src/mac_movie_play.c tests/test_mac_movie.c
 
-build/test_movie_window: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_movie_window.c tests/movie_fixture.h $(HDRS) $(STARTUP_HDR) include/mac_movie.h include/movie_window.h
+build/test_movie_window: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_movie_window.c tests/movie_fixture.h $(HDRS) $(STARTUP_HDR) include/mac_movie.h include/movie_window.h $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(CORE) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_movie_window.c $(FT_LIBS) -lm $(NET_LIBS)
+	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_movie_window.c $(FT_LIBS) -lm $(NET_LIBS)
 
-build/test_archive_install: tests/install_network_stub.c $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_archive_install.c $(HDRS) $(STARTUP_HDR)
+build/test_archive_install: tests/install_network_stub.c $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_archive_install.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(filter-out src/modern_network.c,$(CORE) $(STORAGE_LINK)) $(STORAGE_LINK) tests/install_network_stub.c $(STARTUP_SRC) tests/test_archive_install.c $(FT_LIBS) -pthread $(if $(filter Darwin,$(shell uname -s)),,-ldl) -lm
+	$(CC) $(CFLAGS) -o $@ $(filter-out build/core/src/modern_network.o,$(CORE_OBJS) $(STORAGE_LINK)) $(STORAGE_LINK) tests/install_network_stub.c $(STARTUP_SRC) tests/test_archive_install.c $(FT_LIBS) -pthread $(if $(filter Darwin,$(shell uname -s)),,-ldl) -lm
 
-build/test_sit_expand: tests/install_network_stub.c $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_sit_expand.c $(HDRS) $(STARTUP_HDR)
+build/test_sit_expand: tests/install_network_stub.c $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_sit_expand.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	mkdir -p build
-	$(CC) $(CFLAGS) -o $@ $(filter-out src/modern_network.c,$(CORE) $(STORAGE_LINK)) $(STORAGE_LINK) tests/install_network_stub.c $(STARTUP_SRC) tests/test_sit_expand.c $(FT_LIBS) -pthread $(if $(filter Darwin,$(shell uname -s)),,-ldl) -lm
+	$(CC) $(CFLAGS) -o $@ $(filter-out build/core/src/modern_network.o,$(CORE_OBJS) $(STORAGE_LINK)) $(STORAGE_LINK) tests/install_network_stub.c $(STARTUP_SRC) tests/test_sit_expand.c $(FT_LIBS) -pthread $(if $(filter Darwin,$(shell uname -s)),,-ldl) -lm
 
 # Independent classic runtime. Musashi supplies only CPU instruction execution.
 # Its pinned source and generated tables remain in ignored build/deps/.
