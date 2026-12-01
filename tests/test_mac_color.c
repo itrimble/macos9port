@@ -36,8 +36,8 @@ static void layout(void) {
     }
     uint32_t heap = rt.heap_next;
     CHECK(mac_color_init(&rt) == 1 && heap == rt.heap_next);
-    const uint16_t gets[] = {0xaa29, 0xaa2a, 0xaa32};
-    for (unsigned i = 0; i < 3; i++) {
+    const uint16_t gets[] = {0xaa29, 0xaa2a, 0xaa32, 0xa829, 0xa82a, 0xa832};
+    for (unsigned i = 0; i < 6; i++) {
         CHECK(mac_color_service(&rt, gets[i]) == 1);
         CHECK(rd(&rt, SP, 4) == rt.main_device && mac_cpu_get(rt.cpu, MAC_A7) == SP);
     }

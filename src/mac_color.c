@@ -112,7 +112,7 @@ static int device(MacRuntime *rt, uint32_t h, uint32_t *out) {
 int mac_color_service(MacRuntime *rt, uint16_t opcode) {
     unsigned args, result;
     switch (opcode) {
-        case 0xaa29: case 0xaa2a: case 0xaa32: args = 0; result = 4; break;
+        case 0xaa29: case 0xaa2a: case 0xaa32: case 0xa829: case 0xa82a: case 0xa832: args = 0; result = 4; break;
         case 0xaa2b: case 0xaa27: args = 4; result = 4; break;
         case 0xaa2c: args = 6; result = 2; break;
         case 0xaa31: args = 4; result = 0; break;
@@ -142,7 +142,7 @@ int mac_color_service(MacRuntime *rt, uint16_t opcode) {
         }
     }
     switch (opcode) {
-        case 0xaa32: answer = rt->current_device; break;
+        case 0xaa32: case 0xa832: answer = rt->current_device; break;
         case 0xaa2b: answer = rd(rt, p + 30, 4); break;
         case 0xaa2c: {
             unsigned bit = rd(rt, sp, 2);
