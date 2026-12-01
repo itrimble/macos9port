@@ -10,13 +10,14 @@ typedef struct {
     int double_click_ms;
     int wheel_speed;
     int natural_scroll;
+    int swap_cmd_option;
     uint32_t test_last_ms;
     uint32_t test_delta_ms;
     int test_double_ok;
     int test_clicks_seen;
 } KeyboardMouseState;
 
-static KeyboardMouseState g_km = {2, 400, 500, 2, 0, 0, 0, 0, 0};
+static KeyboardMouseState g_km = {2, 400, 500, 2, 0, 0, 0, 0, 0, 0};
 
 static const char *const k_repeat_labels[4] = {"Off", "Slow", "Medium", "Fast"};
 static const int k_delay_ms[3] = {600, 400, 250};
@@ -49,6 +50,7 @@ static void sync_session(const KeyboardMouseState *st, const os999_cdev_host_t *
     s->double_click_ms = clamp_int(st->double_click_ms, 200, 1000);
     s->wheel_speed = clamp_int(st->wheel_speed, 1, 3);
     s->natural_scroll = !!st->natural_scroll;
+    s->swap_cmd_option = !!st->swap_cmd_option;
 }
 
 static int km_load(os999_cdev_t *self, const os999_cdev_host_t *host) {
@@ -67,6 +69,8 @@ static int km_load(os999_cdev_t *self, const os999_cdev_host_t *host) {
         if (host->get_bool) {
             g_km.natural_scroll = host->get_bool(
                 host->store, "keyboard_mouse", "natural_scroll", 0);
+            g_km.swap_cmd_option = host->get_bool(
+                host->store, "keyboard_mouse", "swap_cmd_option", 0);
         }
     }
     sync_session(&g_km, host);
@@ -75,7 +79,7 @@ static int km_load(os999_cdev_t *self, const os999_cdev_host_t *host) {
 
 static int km_init(os999_cdev_t *self, const os999_cdev_host_t *host) {
     self->priv = &g_km;
-    g_km = (KeyboardMouseState){2, 400, 500, 2, 0, 0, 0, 0, 0};
+    g_km = (KeyboardMouseState){2, 400, 500, 2, 0, 0, 0, 0, 0, 0};
     return km_load(self, host);
 }
 
@@ -92,6 +96,8 @@ static int km_save(os999_cdev_t *self, const os999_cdev_host_t *host) {
     }
     if (host->set_bool)
         host->set_bool(host->store, "keyboard_mouse", "natural_scroll", g_km.natural_scroll);
+    if (host->set_bool)
+        host->set_bool(host->store, "keyboard_mouse", "swap_cmd_option", g_km.swap_cmd_option);
     return host->flush_store(host->store);
 }
 
@@ -100,6 +106,7 @@ static Rect delay_btn(Rect c, int i) { return (Rect){c.x + 190 + i * 128, c.y + 
 static Rect dbl_btn(Rect c, int i) { return (Rect){c.x + 158 + i * 64, c.y + 158, 58, 24}; }
 static Rect wheel_btn(Rect c, int i) { return (Rect){c.x + 122 + i * 76, c.y + 202, 70, 24}; }
 static Rect natural_chk(Rect c) { return (Rect){c.x + 16, c.y + 246, 326, 24}; }
+static Rect swap_chk(Rect c) { return (Rect){c.x + 16, c.y + 272, 326, 24}; }
 static Rect test_pad_rect(Rect c) { return (Rect){c.x + 384, c.y + 162, 188, 126}; }
 
 static void apply_and_save(os999_cdev_t *self, const os999_cdev_host_t *host) {
@@ -118,6 +125,11 @@ static int km_event(os999_cdev_t *self, const os999_cdev_host_t *host,
         }
         if (ev->key == 'n') {
             g_km.natural_scroll = !g_km.natural_scroll;
+            apply_and_save(self, host);
+            return 1;
+        }
+        if (ev->key == 'o') {
+            g_km.swap_cmd_option = !g_km.swap_cmd_option;
             apply_and_save(self, host);
             return 1;
         }
@@ -151,6 +163,11 @@ static int km_event(os999_cdev_t *self, const os999_cdev_host_t *host,
     }
     if (rect_has(natural_chk(c), x, y)) {
         g_km.natural_scroll = !g_km.natural_scroll;
+        apply_and_save(self, host);
+        return 1;
+    }
+    if (rect_has(swap_chk(c), x, y)) {
+        g_km.swap_cmd_option = !g_km.swap_cmd_option;
         apply_and_save(self, host);
         return 1;
     }
@@ -199,12 +216,13 @@ static void km_render(os999_cdev_t *self, const os999_cdev_host_t *host, Fb *fb,
         cdev_ui_button(fb, wheel_btn(c, i), k_wheel_labels[i], g_km.wheel_speed == i + 1, 1);
 
     cdev_ui_checkbox(fb, natural_chk(c), "Natural Wheel Scroll Direction", g_km.natural_scroll);
+    cdev_ui_checkbox(fb, swap_chk(c), "Swap Command and Option", g_km.swap_cmd_option);
     int step_px = g_km.wheel_speed == 1 ? 9 : g_km.wheel_speed == 3 ? 30 : 18;
     char stats[80];
     snprintf(stats, sizeof stats, "Window: %d ms  |  Wheel step: %d px/tick",
              g_km.double_click_ms, step_px);
-    fb_text(fb, c.x + 16, c.y + 292, desktop_theme_color(THEME_DISABLED), stats);
-    fb_text(fb, c.x + 16, c.y + 314, desktop_theme_color(THEME_DISABLED),
+    fb_text(fb, c.x + 16, c.y + 300, desktop_theme_color(THEME_DISABLED), stats);
+    fb_text(fb, c.x + 16, c.y + 322, desktop_theme_color(THEME_DISABLED),
             "Live Finder & Control Panel double-click timing.");
 
     cdev_ui_group(fb, (Rect){c.x + 368, c.y + 130, c.w - 368, 226}, "Double-Click Test");

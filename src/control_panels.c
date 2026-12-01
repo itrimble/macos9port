@@ -23,7 +23,6 @@ static void host_play_sound(Session *s, const char *sound_name) {
     if (g_audio_hooks && g_audio_hooks->play_sound)
         g_audio_hooks->play_sound(sound_name);
 }
-
 static void host_set_volume(Session *s, int percent) {
     int pct = cp_clamp(percent, 0, 100);
     if (s) {
@@ -137,6 +136,7 @@ int control_panels_session_init(Session *s) {
         os999_cp_store_get_int(store, "general", "menu_blink_count", 3), 0, 3);
     s->clock_24h = os999_cp_store_get_bool(store, "date_time", "use_24_hour", 0);
     s->clock_seconds = os999_cp_store_get_bool(store, "date_time", "show_seconds", 0);
+    s->swap_cmd_option = os999_cp_store_get_bool(store, "keyboard_mouse", "swap_cmd_option", 0);
     s->system_volume = cp_clamp(
         os999_cp_store_get_int(store, "sound", "volume", OS999_EFFECT_VOLUME_PERCENT), 0, 100);
     s->sound_muted = os999_cp_store_get_bool(store, "sound", "muted", !sound_preference_for_volume(s->root));

@@ -290,6 +290,7 @@ struct Session {
     int display_window_scale; /* percent; 0 means 100 */
     int key_repeat_rate, key_repeat_delay_ms, double_click_ms, wheel_speed, natural_scroll;
     int clock_24h, clock_seconds;   /* Date & Time: menu-bar clock format */
+    int swap_cmd_option;             /* Keyboard: Command/Option remap */
     int control_strip_visible;       /* Control Strip open state */
     int sherlock_open, sherlock_sel; /* Sherlock 999 launcher */
     char sherlock_query[64];

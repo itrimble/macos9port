@@ -334,6 +334,12 @@ build/test_pdf_render: src/pdf_render.c include/pdf_render.h tests/test_pdf_rend
 
 test: build/test_pdf_render
 
+build/test_modifier_remap: src/modifier_remap.c include/modifier_remap.h tests/test_modifier_remap.c
+	@mkdir -p build
+	$(CC) $(CFLAGS) -Isrc -o $@ src/modifier_remap.c tests/test_modifier_remap.c
+
+test: build/test_modifier_remap
+
 build/test_picture_decode: src/picture_decode.c src/pdf_render.c include/picture_decode.h include/pdf_render.h tests/test_picture_decode.c
 	@mkdir -p build
 	$(CC) $(CFLAGS) -Isrc $(FFMPEG_CFLAGS) -o $@ src/picture_decode.c src/pdf_render.c tests/test_picture_decode.c $(FFMPEG_LIBS) $(PDF_LIBS) -lm

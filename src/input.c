@@ -38,7 +38,6 @@ void session_wheel(Session *s, int dy) {
     session_clamp(s);
 }
 static void note_mouse(Session *s, int x, int y) { s->mx = x; s->my = y; }
-
 /* Some event sources report every press as clicks=1. Promote only a completed
  * click on this exact icon, with elapsed time supplied by session_tick. */
 static int icon_double(Session *s, int valid, int kind, const char *dir,
@@ -385,6 +384,7 @@ void session_up(Session *s, int x, int y) {
 }
 
 void session_key(Session *s, int key, int mods) {
+    mods = session_remap_mods(s, mods);
     telemetry_key(s, key, mods);
     if (sherlock_key(s, key, mods)) return;
     s->display_dimmed = 0; s->last_activity_ms = s->input_now_ms;
