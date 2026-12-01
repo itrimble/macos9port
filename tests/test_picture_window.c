@@ -17,6 +17,13 @@ static int fake_open(const char *path, uint32_t **pixels, int *w, int *h, char *
     return 0;
 }
 
+static int fake_open_page(const char *path, int page, uint32_t **pixels, int *w, int *h, char *err, size_t n) {
+    if (fake_open(path, pixels, w, h, err, n) != 0) return -1;
+    if (page == 2 && *pixels) (*pixels)[0] = 0xFF0000FFu;
+    return 0;
+}
+static int fake_pages(const char *path) { (void)path; return 2; }
+
 static int failures;
 #define CHECK(c) do { if (!(c)) { fprintf(stderr, "FAIL %d: %s\n", __LINE__, #c); failures++; } } while (0)
 
@@ -25,7 +32,7 @@ int main(int argc, char **argv) {
     char root[] = "/tmp/os999-picture-XXXXXX";
     CHECK(mkdtemp(root) != NULL);
     CHECK(volume_seed(root) == 0);
-    static const PictureHostBackend fake = {fake_open};
+    static const PictureHostBackend fake = {fake_open, fake_open_page, fake_pages};
     picture_host_install(&fake);
     char rel[] = "Desktop Folder/picture.ppm";
     Session *s = session_create(root);
@@ -35,6 +42,9 @@ int main(int argc, char **argv) {
     int before = s->nwin;
     int opened = picture_window_open(s, "picture.ppm", rel);
     CHECK(opened == 1 && s->nwin == before + 1 && s->win[s->nwin - 1].kind == WIN_PICTURE);
+    CHECK(s->win[s->nwin - 1].picture_pages == 2);
+    CHECK(picture_window_key(s, 1073741903, 0) == 1);
+    CHECK(s->win[s->nwin - 1].picture_page == 2 && ((uint32_t *)s->win[s->nwin - 1].picture)[0] == 0xFF0000FFu);
     uint32_t *px = calloc((size_t)(OSPI_W * OSPI_H), sizeof *px);
     CHECK(px != NULL);
     session_paint(s, px, OSPI_W, OSPI_H);

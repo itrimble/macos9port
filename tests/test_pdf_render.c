@@ -23,6 +23,10 @@ static int make_pdf(const char *path) {
     CGContextSetRGBFillColor(ctx, 1, 0, 0, 1);
     CGContextFillRect(ctx, box);
     CGPDFContextEndPage(ctx);
+    CGPDFContextBeginPage(ctx, NULL);
+    CGContextSetRGBFillColor(ctx, 0, 1, 0, 1);
+    CGContextFillRect(ctx, box);
+    CGPDFContextEndPage(ctx);
     CGPDFContextClose(ctx);
     CGContextRelease(ctx);
     return 0;
@@ -39,10 +43,15 @@ int main(void) {
     uint32_t *px = NULL;
     int w = 0, h = 0;
     char err[200] = "";
+    CHECK(pdf_page_count(path, err, sizeof err) == 2);
     CHECK(pdf_render_first_page(path, &px, &w, &h, err, sizeof err) == 0);
     CHECK(px != NULL && w > 0 && h > 0);
     if (px) CHECK(px[(h / 2) * w + w / 2] == 0xFFFF0000u);
-    free(px);
+    free(px); px = NULL;
+    CHECK(pdf_render_page(path, 2, &px, &w, &h, err, sizeof err) == 0);
+    if (px) CHECK(px[(h / 2) * w + w / 2] == 0xFF00FF00u);
+    free(px); px = NULL;
+    CHECK(pdf_render_page(path, 3, &px, &w, &h, err, sizeof err) != 0 && px == NULL);
     remove(path);
 #else
     printf("pdf_render: skipped (macOS CoreGraphics only)\n");

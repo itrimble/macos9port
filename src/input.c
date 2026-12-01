@@ -23,6 +23,7 @@
 #include "ospi.h"
 #include "session_int.h"
 #include "keycaps.h"
+#include "picture_window.h"
 #include "term.h"
 #include <stdio.h>
 #include <string.h>
@@ -118,7 +119,6 @@ void session_down(Session *s, int x, int y, int clicks) {
         s->down = 0;
         return;
     }
-
     int title = menu_title_at(x, y);
     if (title >= 0) {
         s->switcher.tear_armed = title == 7;
@@ -128,7 +128,6 @@ void session_down(Session *s, int x, int y, int clicks) {
         s->down = 0;
         return;
     }
-
     for (int i = s->nwin - 1; i >= 0; i--) {
         Layout lay;
         window_layout(&s->win[i], &lay);
@@ -385,6 +384,7 @@ void session_key(Session *s, int key, int mods) {
     mods = session_remap_mods(s, mods);
     telemetry_key(s, key, mods);
     if (sherlock_key(s, key, mods)) return;
+    if (picture_window_key(s, key, mods)) return;
     if (calculator_key(s, key, mods)) return;
     keycaps_key(s, key, mods);
     s->display_dimmed = 0; s->last_activity_ms = s->input_now_ms;

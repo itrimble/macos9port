@@ -158,6 +158,7 @@ typedef struct {
     void *font_book;
     void *picture;
     int picture_w, picture_h;
+    int picture_page, picture_pages;
     void *calculator;
     int keycaps_last;
 } Window;

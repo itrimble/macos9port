@@ -40,7 +40,11 @@ int picture_window_open(Session *s, const char *title, const char *rel) {
     if (!host || !host->open) return 0;
     int w = 0, h = 0;
     uint32_t *copy = NULL;
-    if (host->open(full, &copy, &w, &h, err, sizeof err) != 0 || !copy || w < 1 || h < 1) {
+    int pages = host->page_count ? host->page_count(full) : 1;
+    if (pages < 1) pages = 1;
+    int opened = host->open_page ? host->open_page(full, 1, &copy, &w, &h, err, sizeof err)
+                                 : host->open(full, &copy, &w, &h, err, sizeof err);
+    if (opened != 0 || !copy || w < 1 || h < 1) {
         free(copy); return 0;
     }
     if ((long long)w * h > 64LL * 1024 * 1024) { free(copy); return 0; }
@@ -53,6 +57,8 @@ int picture_window_open(Session *s, const char *title, const char *rel) {
     win->picture = copy;
     win->picture_w = w;
     win->picture_h = h;
+    win->picture_page = 1;
+    win->picture_pages = pages;
     int vw = w > 720 ? 720 : w, vh = h > 560 ? 560 : h;
     win->w = vw + 2;
     win->h = vh + TITLE_H + 2;
@@ -88,4 +94,28 @@ void picture_window_paint(Fb *fb, const Window *w) {
                 ((uint32_t *)w->picture)[(size_t)sy * (size_t)w->picture_w + (size_t)sx] | 0xFF000000u;
         }
     }
+}
+
+int picture_window_key(Session *s, int key, int mods) {
+    if (!s || s->nwin < 1) return 0;
+    Window *w = &s->win[s->nwin - 1];
+    if (w->kind != WIN_PICTURE || w->picture_pages < 2 || (mods & MOD_CMD)) return 0;
+    int page = w->picture_page;
+    if (key == 1073741904) page--;          /* left */
+    else if (key == 1073741903) page++;     /* right */
+    else return 0;
+    if (page < 1) page = 1;
+    if (page > w->picture_pages) page = w->picture_pages;
+    if (page == w->picture_page || !host || !host->open_page) return 1;
+    char full[OSPI_PATH], err[240] = "";
+    if (volume_join(full, sizeof full, s->root, w->rel) != 0) return 1;
+    uint32_t *pixels = NULL;
+    int pw = 0, ph = 0;
+    if (host->open_page(full, page, &pixels, &pw, &ph, err, sizeof err) != 0 || !pixels) { free(pixels); return 1; }
+    free(w->picture);
+    w->picture = pixels;
+    w->picture_w = pw;
+    w->picture_h = ph;
+    w->picture_page = page;
+    return 1;
 }

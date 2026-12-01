@@ -16,7 +16,7 @@ static void fail(char *err, size_t n, const char *message) {
     if (err && n) snprintf(err, n, "%s", message);
 }
 
-int picture_decode_open(const char *path, uint32_t **pixels, int *w, int *h, char *err, size_t n) {
+int picture_decode_open_page(const char *path, int page, uint32_t **pixels, int *w, int *h, char *err, size_t n) {
     if (err && n) err[0] = 0;
     if (!path || !pixels || !w || !h) return -1;
     *pixels = NULL; *w = *h = 0;
@@ -25,7 +25,8 @@ int picture_decode_open(const char *path, uint32_t **pixels, int *w, int *h, cha
         fail(err, n, "Not a readable image file."); return -1;
     }
     const char *dot = strrchr(path, '.');
-    if (dot && !strcasecmp(dot, ".pdf")) return pdf_render_first_page(path, pixels, w, h, err, n);
+    if (dot && !strcasecmp(dot, ".pdf")) return pdf_render_page(path, page, pixels, w, h, err, n);
+    if (page != 1) { fail(err, n, "Still images have only one page."); return -1; }
     AVFormatContext *fmt = NULL;
     if (avformat_open_input(&fmt, path, NULL, NULL) < 0) { fail(err, n, "Unknown image format."); return -1; }
     if (avformat_find_stream_info(fmt, NULL) < 0) { fail(err, n, "Could not read image metadata."); goto fail; }
@@ -71,4 +72,8 @@ int picture_decode_open(const char *path, uint32_t **pixels, int *w, int *h, cha
 fail:
     avformat_close_input(&fmt);
     return -1;
+}
+
+int picture_decode_open(const char *path, uint32_t **pixels, int *w, int *h, char *err, size_t n) {
+    return picture_decode_open_page(path, 1, pixels, w, h, err, n);
 }
