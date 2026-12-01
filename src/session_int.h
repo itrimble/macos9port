@@ -22,6 +22,7 @@ int session_open_quake_demo(Session *s);
 int session_open_quake_app(Session *s); /* the Applications icon: full game, else the demo */
 void dialog_accept(Session *s);
 int control_strip_down(Session *s, int x, int y, int clicks);
+int sherlock_key(Session *s, int key, int mods);
 void open_item(Session *s, Window *w, int index);
 void select_only(Window *w, int index);
 void toggle_shade(Window *w);

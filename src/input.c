@@ -37,7 +37,6 @@ void session_wheel(Session *s, int dy) {
     w->scroll -= eff * step;
     session_clamp(s);
 }
-
 static void note_mouse(Session *s, int x, int y) { s->mx = x; s->my = y; }
 
 /* Some event sources report every press as clicks=1. Promote only a completed
@@ -387,6 +386,7 @@ void session_up(Session *s, int x, int y) {
 
 void session_key(Session *s, int key, int mods) {
     telemetry_key(s, key, mods);
+    if (sherlock_key(s, key, mods)) return;
     s->display_dimmed = 0; s->last_activity_ms = s->input_now_ms;
     if (s->down && (s->drag == 3 || s->drag == 4)) {
         if (key == 27) { s->down = s->drag = s->click_valid = 0; finder_spring_finish(s, 0, 0, 0); }

@@ -1,4 +1,5 @@
 #include "menu_clock.h"
+#include "sherlock.h"
 #include "desktop_info.h"
 #include "notes.h"
 #include "folder_view.h"
@@ -476,6 +477,7 @@ void session_overlay_paint(Session *s, uint32_t *px, int w, int h) {
         session_media_hooks()->draw(s, &fb);
     session_gesture_paint(&fb, s);
     app_switcher_paint(s, &fb);
+    sherlock_paint(s, &fb);
     paint_menus(&fb, s);
     context_draw(s, &fb);
     paint_dialog(&fb, s);

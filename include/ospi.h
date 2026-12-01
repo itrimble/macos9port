@@ -289,6 +289,8 @@ struct Session {
     int key_repeat_rate, key_repeat_delay_ms, double_click_ms, wheel_speed, natural_scroll;
     int clock_24h, clock_seconds;   /* Date & Time: menu-bar clock format */
     int control_strip_visible;       /* Control Strip open state */
+    int sherlock_open, sherlock_sel; /* Sherlock 999 launcher */
+    char sherlock_query[64];
     int held_key_active, held_key, held_mods;
     uint32_t held_since_ms, held_last_repeat_ms;
     char held_text[8];

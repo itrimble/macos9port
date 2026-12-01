@@ -434,7 +434,10 @@ build/test_desktop_menus: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop
 build/test_control_strip: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_control_strip.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_control_strip.c $(FT_LIBS) -lm $(NET_LIBS)
 
-test: build/test_control_strip
+build/test_sherlock: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_sherlock.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_sherlock.c $(FT_LIBS) -lm $(NET_LIBS)
+
+test: build/test_control_strip build/test_sherlock
 
 test: build/test_desktop_menus
 
