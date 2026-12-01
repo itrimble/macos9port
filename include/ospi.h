@@ -34,11 +34,11 @@ enum {
 };
 /* Modifier bits retain the terminal input contract. */
 enum { MOD_CMD = 1, MOD_SHIFT = 2, MOD_OPTION = 8, MOD_OTHER = 16 };
-enum { WIN_FOLDER = 1, WIN_TEXT = 2, WIN_TERMINAL = 3, WIN_MOVIE = 4, WIN_FONT_BOOK = 5, WIN_PICTURE = 6, WIN_CALC = 7 };
+enum { WIN_FOLDER = 1, WIN_TEXT = 2, WIN_TERMINAL = 3, WIN_MOVIE = 4, WIN_FONT_BOOK = 5, WIN_PICTURE = 6, WIN_CALC = 7, WIN_KEYCAPS = 8 };
 enum { ITEM_FILE = 1, ITEM_FOLDER = 2, ITEM_SYSTEM = 3, ITEM_APPLICATION = 4, ITEM_ALIAS = 5 };
 enum {
     CMD_NONE = 0,
-    CMD_ABOUT, CMD_CALCULATOR, CMD_STICKIES,
+    CMD_ABOUT, CMD_CALCULATOR, CMD_STICKIES, CMD_KEYCAPS,
     CMD_SHUTDOWN,
     CMD_NEW_FOLDER,
     CMD_OPEN,
@@ -159,6 +159,7 @@ typedef struct {
     void *picture;
     int picture_w, picture_h;
     void *calculator;
+    int keycaps_last;
 } Window;
 
 /* Small fixtures/windows retain inline storage; large folders own their buffer. */

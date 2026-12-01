@@ -25,6 +25,7 @@ int control_strip_down(Session *s, int x, int y, int clicks);
 void bring_front(Session *s, int index);
 int calculator_command(Session *s, int cmd);
 int stickies_command(Session *s, int cmd);
+int keycaps_command(Session *s, int cmd);
 int calculator_click(Session *s, int x, int y, int clicks);
 int calculator_key(Session *s, int key, int mods);
 int session_remap_mods(const Session *s, int mods);

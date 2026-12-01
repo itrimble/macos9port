@@ -22,6 +22,7 @@
 #include "finder_edit.h"
 #include "ospi.h"
 #include "session_int.h"
+#include "keycaps.h"
 #include "term.h"
 #include <stdio.h>
 #include <string.h>
@@ -87,13 +88,11 @@ void session_down(Session *s, int x, int y, int clicks) {
         }
         return;
     }
-
     if (context_down(s, x, y)) return;
     if (app_switcher_down(s, x, y)) return;
     if (s->menu < 0 && appearance_panel_down(s, x, y)) return;
     if (s->menu < 0 && session_media_hooks() && session_media_hooks()->down &&
         session_media_hooks()->down(s, x, y)) return;
-
     if (s->menu >= 0) {
         int active = s->menu_child && menu_item_at(s->menu_child, x, y) >= 0 ? s->menu_child : s->menu;
         int item = menu_item_at(active, x, y);
@@ -387,6 +386,7 @@ void session_key(Session *s, int key, int mods) {
     telemetry_key(s, key, mods);
     if (sherlock_key(s, key, mods)) return;
     if (calculator_key(s, key, mods)) return;
+    keycaps_key(s, key, mods);
     s->display_dimmed = 0; s->last_activity_ms = s->input_now_ms;
     if (s->down && (s->drag == 3 || s->drag == 4)) {
         if (key == 27) { s->down = s->drag = s->click_valid = 0; finder_spring_finish(s, 0, 0, 0); }

@@ -334,6 +334,11 @@ build/test_pdf_render: src/pdf_render.c include/pdf_render.h tests/test_pdf_rend
 
 test: build/test_pdf_render
 
+build/test_keycaps: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_keycaps.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_keycaps.c $(FT_LIBS) -lm $(NET_LIBS)
+
+test: build/test_keycaps
+
 build/test_stickies: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_stickies.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_stickies.c $(FT_LIBS) -lm $(NET_LIBS)
 

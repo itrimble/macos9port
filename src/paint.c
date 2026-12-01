@@ -2,6 +2,7 @@
 #include "sherlock.h"
 #include "picture_window.h"
 #include "calculator.h"
+#include "keycaps.h"
 #include "desktop_info.h"
 #include "notes.h"
 #include "folder_view.h"
@@ -387,6 +388,7 @@ static void paint_window(Fb *fb, const Session *s, int index) {
             } else if (w->kind == WIN_FONT_BOOK) { font_book_window_paint(fb, s, w, &lay);
             } else if (w->kind == WIN_PICTURE) { picture_window_paint(fb, w);
             } else if (w->kind == WIN_CALC) { calculator_paint(fb, w);
+            } else if (w->kind == WIN_KEYCAPS) { keycaps_paint(fb, w);
             } else {
                 paint_items(fb, s, w, &lay);
             }
