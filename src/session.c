@@ -1,3 +1,4 @@
+#include "picture_window.h"
 #include "volume_documents.h"
 #include "notes.h"
 #include "finder_desktop_positions.h"
@@ -55,6 +56,7 @@ void close_index(Session *s, int idx) {
     }
     font_book_window_release(&s->win[idx]);
     movie_window_release(&s->win[idx]);
+    picture_window_release(&s->win[idx]);
     finder_state_remember(s, &s->win[idx], 0);
     free(s->win[idx].expanded_items);
     free(s->win[idx].expanded_text);

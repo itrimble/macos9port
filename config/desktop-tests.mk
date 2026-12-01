@@ -437,10 +437,13 @@ build/test_control_strip: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_control
 build/test_sherlock: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_sherlock.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_sherlock.c $(FT_LIBS) -lm $(NET_LIBS)
 
+build/test_picture_window: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_picture_window.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_picture_window.c $(FT_LIBS) -lm $(NET_LIBS)
+
 build/test_cdev_file_exchange: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_cdev_file_exchange.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_cdev_file_exchange.c $(FT_LIBS) -lm $(NET_LIBS)
 
-test: build/test_control_strip build/test_sherlock build/test_cdev_file_exchange
+test: build/test_control_strip build/test_sherlock build/test_cdev_file_exchange build/test_picture_window
 
 test: build/test_desktop_menus
 

@@ -10,6 +10,7 @@
 #include "native_launch.h"
 #include "font_book_window.h"
 #include "file_exchange.h"
+#include "picture_window.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -92,6 +93,11 @@ void open_item(Session *s, Window *w, int index) {
         return;
     }
     if (window_items(w)[index].kind == ITEM_FILE) {
+        if (fx == FILE_EXCHANGE_AUTO && picture_is_name(window_items(w)[index].name)) {
+            int shown = picture_window_open(s, window_items(w)[index].name, rel);
+            if (shown > 0) { finder_recent_note(s, rel, 0); return; }
+            if (shown < 0) { dialog_info(s, "Open", "Close a window first."); return; }
+        }
         if (fx != FILE_EXCHANGE_TEXT && movie_is_name(window_items(w)[index].name)) {
             if (movie_window_open(s, window_items(w)[index].name, rel)) dialog_info(s, "Open", "Close a window first.");
             else finder_recent_note(s, rel, 0);
