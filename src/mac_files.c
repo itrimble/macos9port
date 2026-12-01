@@ -227,7 +227,7 @@ static int read_file(MacRuntime *rt, uint32_t pb, GuestFile *f) {
     MacCpu *cpu = rt->cpu;
     mac_cpu_write(cpu, pb + 40, 4, 0);
     int32_t count = (int32_t)mac_cpu_read(cpu, pb + 36, 4);
-    uint32_t buffer = mac_cpu_read(cpu, pb + 32, 4);
+    uint32_t buffer = mac_cpu_read(cpu, pb + 32, 4) & mac_cpu_addr_mask(cpu);
     unsigned mode = mac_cpu_read(cpu, pb + 44, 2);
     int32_t offset = (int32_t)mac_cpu_read(cpu, pb + 46, 4);
     /* Cache hints are harmless on the host. Newline/device modes unsupported. */

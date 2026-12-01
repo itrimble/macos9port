@@ -34,6 +34,7 @@
 enum { ENTRY_LIMIT = 4096, LIST_LIMIT = 1024 };
 
 int mac_files_valid(MacCpu *cpu, uint32_t address, uint32_t length) {
+    address &= mac_cpu_addr_mask(cpu);   /* a 24-bit guest may leave the high byte set; PBRead/PBWrite address through the same mask */
     size_t size = mac_cpu_ram_size(cpu);
     return address <= size && length <= size - address;
 }

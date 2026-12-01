@@ -30,6 +30,9 @@ int main(void) {
     CHECK(mac_script_service(&r, 0xa8b5) == 1 && rd(&r, SP + 8, 4) == 0);
     wr(&r, SP, 4, 0x8404000cu); wr(&r, SP + 4, 2, 14); wr(&r, SP + 6, 2, 0); wr(&r, SP + 8, 4, 0x12345678u); mac_cpu_set(r.cpu, MAC_A7, SP);
     CHECK(mac_script_service(&r, 0xa8b5) == 1 && rd(&r, SP + 8, 4) == 1);
+    /* smScriptSmallFondSize (82): packed default small FOND (high) and size (low); family 0 at 10 points */
+    wr(&r, SP, 4, 0x8404000cu); wr(&r, SP + 4, 2, 82); wr(&r, SP + 6, 2, 0); wr(&r, SP + 8, 4, 0x12345678u); mac_cpu_set(r.cpu, MAC_A7, SP);
+    CHECK(mac_script_service(&r, 0xa8b5) == 1 && rd(&r, SP + 8, 4) == 10);
     /* GetEnvirons(verb): LONGINT. smRegionCode (40) is verUS (0) */
     wr(&r, SP, 4, 0x84020008u); wr(&r, SP + 4, 2, 40); wr(&r, SP + 6, 4, 0x12345678u);
     mac_cpu_set(r.cpu, MAC_A7, SP);

@@ -22,15 +22,47 @@ struct MacCpu {
     uint32_t amask;
     char error[192];
     uint32_t ring[64]; unsigned ring_n; int ring_on;   /* OSPI_PC_RING: the last 64 instruction addresses, printed when the CPU halts */
+    /* OSPI_PC_WATCH=LO[-HI|+SIZE]: entry and leave events for one address range (default 0x1000 bytes), so a
+     * guest routine can be followed without a debugger. Events are kept in a separate ring; nothing is printed
+     * until the CPU halts, so the trace still ends at the observation. */
+    int watch_on, watch_in;
+    uint32_t watch_lo, watch_hi;
+    struct { uint32_t pc, sp; uint8_t in; } watch[128];
+    unsigned watch_n;
+    uint64_t watch_inside;
 };
 
 static MacCpu *active;
+
+static void watch_configure(MacCpu *cpu) {
+    const char *spec = getenv("OSPI_PC_WATCH");
+    if (!spec || !*spec) return;
+    char *end = NULL;
+    unsigned long lo = strtoul(spec, &end, 16), hi = 0;
+    if (end && *end == '-') hi = strtoul(end + 1, NULL, 16);
+    else if (end && *end == '+') hi = lo + strtoul(end + 1, NULL, 16);
+    else hi = lo + 0x1000;
+    if (lo && hi > lo && hi <= 0xfffffffful) {
+        cpu->watch_lo = (uint32_t)lo; cpu->watch_hi = (uint32_t)hi; cpu->watch_on = 1;
+    }
+}
 
 static void instruction_hook(unsigned int pc) {
     if (!active) return;
     if (active->count_instructions) active->instructions_in_slice++;
     uint32_t address = pc & active->amask;
     if (active->ring_on) active->ring[active->ring_n++ & 63] = address;
+    if (active->watch_on) {
+        int inside = address >= active->watch_lo && address < active->watch_hi;
+        if (inside != active->watch_in) {
+            unsigned slot = active->watch_n++ & 127;
+            active->watch[slot].pc = address;
+            active->watch[slot].sp = mac_cpu_get(active, MAC_A7);
+            active->watch[slot].in = (uint8_t)inside;
+            active->watch_in = inside;
+        }
+        if (inside) active->watch_inside++;
+    }
     if ((size_t)address + 2 > active->ram_size) {
         mac_cpu_halt(active, "Instruction fetch exceeds guest RAM.");
         return;
@@ -52,6 +84,17 @@ void mac_cpu_halt(MacCpu *cpu, const char *reason) {
     if (cpu->ring_on) {
         fprintf(stderr, "pc-ring (oldest first):");
         for (unsigned i = 0; i < 64 && i < cpu->ring_n; i++) fprintf(stderr, " %06x", cpu->ring[(cpu->ring_n + i - (cpu->ring_n < 64 ? cpu->ring_n : 64)) & 63]);
+        fputc('\n', stderr);
+    }
+    if (cpu->watch_on) {
+        unsigned total = cpu->watch_n < 128 ? cpu->watch_n : 128;
+        fprintf(stderr, "pc-watch %06x-%06x events=%u inside=%llu (oldest first):",
+                cpu->watch_lo, cpu->watch_hi, cpu->watch_n, (unsigned long long)cpu->watch_inside);
+        for (unsigned i = 0; i < total; i++) {
+            unsigned slot = (cpu->watch_n - total + i) & 127;
+            fprintf(stderr, " %s %06x sp=%06x", cpu->watch[slot].in ? "in" : "out",
+                    cpu->watch[slot].pc, cpu->watch[slot].sp);
+        }
         fputc('\n', stderr);
     }
     if (active == cpu) {
@@ -235,6 +278,7 @@ MacCpu *mac_cpu_create_mode(size_t ram_size, MacCpuModel model, MacAddrMode mode
     m68k_set_cpu_type(model == MAC_CPU_68020 ? M68K_CPU_TYPE_68020 : M68K_CPU_TYPE_68000);
     m68k_set_instr_hook_callback(instruction_hook);
     cpu->ring_on = getenv("OSPI_PC_RING") != NULL;
+    watch_configure(cpu);
     m68k_pulse_reset();
     /* Consume reset latency without executing an instruction. */
     m68k_execute(1);

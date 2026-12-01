@@ -145,3 +145,70 @@ A2 behaviour of a real trap dispatcher and the meaning of QuickTime's private `$
 The claim that the extension installs its own Component Manager is from the trace and a RAM dump (a `GetTrapAddress` comparison, a `SetTrapAddress($A82A)`, `NewGestalt('cpnt')`, a
 dispatcher that reads `$28A`), not from documentation. The selector counts are from a byte-pattern scan of the resource forks and include non-Component-Manager uses of `$A82A`.
 Three WIP commits in this branch (`dd78e46`, `1bf521e`, `d7505e9`) were made by a recovery process while I worked; they contain partial versions of work later redone and committed here.
+
+## 30 November 2026 — loader watch, StackSpace audit, GetScript verb 82
+
+Branch `quicktime/loader-watch-20261130`, based on Build 56. Three diagnostic paths were added,
+each behind an environment flag and off by default; they change no guest-visible state.
+
+| Flag | Where | What it prints |
+| --- | --- | --- |
+| `OSPI_PC_WATCH=LO[-HI\|+SIZE]` | `src/mac_cpu.c` | Entry and leave events for one address range in a 128-event ring, printed with the existing PC ring when the CPU halts. Default range `LO+0x1000`. |
+| `OSPI_STACK_TRACE=1` | `src/mac_ext_support.c` | Every `StackSpace` call: PC, SP, ApplLimit, result, A5, stack base, D1, D2, A0. |
+| `OSPI_SCRIPT_TRACE=1` | `src/mac_script.c` | Every Script Manager call: trap PC, SP, selector, script/verb, six stack words, A5/A6/A7. |
+
+The installed System Folder was rebuilt from the QuickTime 4.0.3 installer in a scratch volume:
+`ospi-runtime-probe --seconds 200 --disk <scratch>/QT_403_68k_Mac --saves <scratch>/saves --script clicks`
+with Continue at (510,385) at 2 s and (515,385) at 4, 6, 8 and 10 s. Player was then run with
+`OSPI_EXT_ROOT=<scratch>/saves` and optional `OSPI_EXT_DUMP` for an INIT-time RAM dump. Everything is
+headless and inside `/tmp`; the live OS Pi volume was read, not written.
+
+**Loader watch.** `OSPI_PC_WATCH=400c00` recorded 48 entry/leave events and 10,758 instructions inside
+`$400C00-$401C00`. The loader is entered and returns; the last events are `in $400E34 sp=$007FF8CC`,
+`out $400A70 sp=$007FF94A`. The stack-switch routine then runs `jsr (A0)` at `$400AEA`; the PC ring at
+the halt is `$7FC180,$7FC184,...$7FC27C`, incrementing by four through data. The INIT-time dump at
+`$7FC180` is zero for about `$30` bytes, then holds `CTransparentView` and pointers such as `$004345F0`.
+So the jump lands at the base of a data table, not at code. The `jsr` site computes
+`A0 = frame_base + 4 + offset[D6]`; a zero slot at that index is consistent with this target. The loader
+returned `D0 = 0` (the `tst.l D0` at `$400ADA` did not take the error branch), so a successful return and
+the unfilled slot disagree. Tracing which record the loader reads for that slot is the next step.
+
+**StackSpace audit.** The two calls in this run:
+
+```
+stack-space pc=00400a94 sp=007ff92e applLimit=00700000 result=000ff92e d1=0000176c d2=00050040
+stack-space pc=00400a94 sp=007fe170 applLimit=00700000 result=000fe170 d1=00001e40 d2=00070041
+```
+
+Available after the routine's `subi.l #$1400` is `$0FE52E` and `$0FE170`; the requested frames are
+`$176C` (5,996 bytes) and `$1E40` (7,744 bytes). Both fit with more than one megabyte spare. The geometry
+is an 8 MiB partition: A5 `$800000`, CurStackBase `$7FFF00`, ApplLimit `$700000`; a real 32-bit Mac with
+the same partition and heap top would return about 1 MiB here too. This audit does not support the
+StackSpace answer as the cause. It also does not reproduce the earlier "432 KB (`$6C000`) frame": the two
+requests in this run are 6-8 KB, so that number needs re-measuring before it is used.
+
+**GetScript(script 0, verb 82).** Player calls it from `$410A68`; the disassembly shows the result split
+into two words:
+
+```
+00410a5e  3f3c 0052          move.w  #$52,-(A7)      ; verb 82
+00410a62  2f3c 8404 000c     move.l  #$8404000C,-(A7)
+00410a68  a8b5               trap    #$A8B5
+00410a6a  201f               move.l  (A7)+,D0
+00410a70  4240               clr.w   D0
+00410a72  4840               swap    D0
+00410a74  3540 0008          move.w  D0,($8,A2)      ; high word
+00410a78  2003               move.l  D3,D0
+00410a7a  0280 0000 ffff     andi.l  #$FFFF,D0
+00410a80  3540 000a          move.w  D0,($a,A2)      ; low word
+```
+
+In the public Script.h, 82 is `smScriptSmallFondSize`: "default small FOND (hi) & size (lo)". The expected
+long is a packed font family in the high word and point size in the low word, which is exactly the split
+Player stores at `A2+8` and `A2+$A`. The runtime still halts on this selector; support was not added here
+because the INIT fails first. When the INIT passes, returning a Roman small FOND/size pair (for example
+the system family and 10-point size, matching the runtime's authored font model) is the change to make.
+
+**Not verified.** No window, no real mouse, no Player frame, no audio; the INIT still fails and Player still
+halts at verb 82. Focused tests `test_mac_cpu`, `test_mac_script` and `test_mac_ext_support` pass; the full
+suite and a gate were not run for this branch.
