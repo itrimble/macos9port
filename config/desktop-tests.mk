@@ -431,6 +431,11 @@ test: build/test_file_dialog
 build/test_desktop_menus: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_desktop_menus.c $(HDRS) $(CORE_OBJS)
 	$(CC) $(CFLAGS) -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_desktop_menus.c $(FT_LIBS) -lm $(NET_LIBS)
 
+build/test_control_strip: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_control_strip.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_control_strip.c $(FT_LIBS) -lm $(NET_LIBS)
+
+test: build/test_control_strip
+
 test: build/test_desktop_menus
 
 # HiDPI: scenes at render scales 1, 2 and 3 between guards, compared with the 1x frame.

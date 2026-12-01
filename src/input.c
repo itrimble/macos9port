@@ -62,6 +62,7 @@ void session_down(Session *s, int x, int y, int clicks) {
     s->switcher.tear_armed = 0;
     int prior_click = s->click_valid;
     s->click_valid = 0;
+    if (control_strip_down(s, x, y, clicks)) return;
     if (finder_edit_down(s, x, y, clicks)) return;   /* placing the caret in a name */
     session_clamp(s);
     menu_update(s);

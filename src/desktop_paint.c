@@ -4,6 +4,7 @@
 #include "desktop_wallpaper.h"
 #include "finder_selection.h"
 #include "draw.h"
+#include "control_strip.h"
 
 static void theme_desktop(Fb *fb, int pattern) {
     if (pattern <= 0 && !desktop_theme_current()) { fb_desktop(fb); return; }
@@ -85,6 +86,7 @@ void session_paint(Session *s, uint32_t *px, int w, int h) {
     session_desktop_icons_paint(&fb, s);
     finder_desktop_overflow_paint(&fb, s);
     session_windows_paint(s, px, w, h);
+    control_strip_draw(s, &fb);
     session_overlay_paint(s, px, w, h);
     apply_display_fx(&fb, s);
 }
