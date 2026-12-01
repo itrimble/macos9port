@@ -20,6 +20,17 @@ int main(void) {
     mac_cpu_set(rt.cpu, MAC_D0, 0x0005u);
     CHECK(mac_quicktime_service(&rt, 0xaaaa) == 0 && mac_cpu_get(rt.cpu, MAC_D0) == 0x0005u);
     CHECK(mac_quicktime_service(&rt, 0xa000) == 0);
+    mac_cpu_set(rt.cpu, MAC_A7, 0x9000u);
+    mac_cpu_write(rt.cpu, 0x9000, 4, 0);
+    mac_cpu_write(rt.cpu, 0x9004, 4, 0);
+    mac_cpu_write(rt.cpu, 0x9008, 2, 0x1234);
+    mac_cpu_set(rt.cpu, MAC_D0, 0x02d4u);
+    CHECK(mac_quicktime_service(&rt, 0xaaaa) == 1);
+    CHECK(mac_cpu_get(rt.cpu, MAC_A7) == 0x9008u && (int16_t)mac_cpu_read(rt.cpu, 0x9008, 2) == -4);
+    mac_cpu_set(rt.cpu, MAC_A7, 0x9000u);
+    mac_cpu_write(rt.cpu, 0x9000, 2, 0x1234);
+    mac_cpu_set(rt.cpu, MAC_D0, 0x02e2u);
+    CHECK(mac_quicktime_service(&rt, 0xaaaa) == 1 && mac_cpu_read(rt.cpu, 0x9000, 1) == 0);
     mac_cpu_set(rt.cpu, MAC_D0, 0x7174696du);
     int cr = mac_system_service(&rt, 0xa1ad);
     CHECK(cr == 1 && (int16_t)mac_cpu_get(rt.cpu, MAC_D0) == -5551);
