@@ -27,6 +27,21 @@ static int system_event(void *ctx, int restart, char *err, size_t n) {
     return 0;
 }
 
+int osa_session_run_source(Session *session, const char *source, char *out, size_t out_size,
+                           char *error, size_t error_size) {
+    if (!session || !source) return OSA_ERR_BAD_PARAMETER;
+    if (out && out_size) out[0] = 0;
+    OsaScript script;
+    int result = osa_script_compile(&script, source, error, error_size);
+    if (result) return result;
+    OsaBridgeBackend backend = {get, set, system_event, session};
+    AppleEventReply last = {0};
+    result = osa_script_execute(&script, &backend, &last, error, error_size);
+    if (!result && out && out_size)
+        snprintf(out, out_size, "%s", last.result.text[0] ? last.result.text : "Script completed.");
+    return result;
+}
+
 int osa_session_json(Session *session, const char *request, char *reply, size_t n) {
     if (!session || !request || !reply || n == 0) return OSA_ERR_BAD_PARAMETER;
     OsaBridgeRequest q; OsaBridgeReply r = {0};

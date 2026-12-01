@@ -2,6 +2,8 @@
 #include "profiler_window.h"
 #include "activity_window.h"
 #include "disk_utility.h"
+#include "script_editor.h"
+#include "session_int.h"
 #include "ospi.h"
 
 #include <stdio.h>
@@ -49,6 +51,16 @@ int main(int argc, char **argv) {
     CHECK(strstr(d->text, "OS999 Disk Utility") != NULL);
     CHECK(strstr(d->text, "Read-only volume report") != NULL);
     session_paint(s, px, OSPI_W, OSPI_H);
+    session_command(s, CMD_SCRIPT_EDITOR);
+    CHECK(s->nwin > 0 && s->win[s->nwin - 1].kind == WIN_TEXT);
+    Window *se = &s->win[s->nwin - 1];
+    CHECK(strcmp(se->rel, "Documents/Script Editor.txt") == 0);
+    CHECK(strstr(se->text, "get version") != NULL);
+    session_command(s, CMD_SCRIPT_RUN);
+    CHECK(s->dialog == 1);
+    CHECK(strstr(s->dialog_title, "Script Result") != NULL);
+    CHECK(strstr(s->dialog_body, "OS999 Script 1") != NULL);
+    dialog_accept(s);
     session_command(s, CMD_CLOSE_ALL);
     CHECK(s->nwin == 0);
     free(px);
