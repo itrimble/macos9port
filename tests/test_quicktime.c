@@ -14,7 +14,7 @@ static unsigned hash(const uint32_t *pixels, int w, int h) {
     return result;
 }
 int main(int argc, char **argv) {
-    assert(argc == 5);
+    assert(argc >= 5);
     char error[256]; QuickTimeMovie *movie = NULL;
     assert(NewMovieFromFile(&movie, "/nonexistent/movie.mov", error, sizeof error) < 0 && !movie);
     for (int i = 1; i < argc; i++) {

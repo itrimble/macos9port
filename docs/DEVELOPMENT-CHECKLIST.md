@@ -59,11 +59,12 @@ on the M4 mini and the MBP. The mini ran 360.9s cold and 252.1s warm: SDL fell
 from 61.0s to 16.5s and the Chromium helper from 77.8s to 20.0s, leaving the
 desktop suite as most of the remaining time. The MBP receipt records 448 files,
 a verified signature and a passing relocated seed; GUI acceptance remains open.
-Builds 57–71 followed: retention, 24-bit QuickTime masks with GetScript(0, 82), font-root scoping,
+Builds 57–75 followed: retention, 24-bit QuickTime masks with GetScript(0, 82), font-root scoping,
 docs, EmptyHandle/RelString/resource type calls, the Date & Time panel, the clock extraction, the Control
-Strip, Sherlock 999, File Exchange and PictureViewer. Build 71 (tree `a8f626c5`, 448 files) still has no
-QuickTime frame. This build adds a real FFmpeg still-image decode test (PPM, the image path PNG/JPEG share);
-PictureViewer's window test still uses a fake decoder.
+Strip, Sherlock 999, File Exchange, PictureViewer, real image decoding and PDF first-page rendering. Build
+75 (tree `ee5aea9d`, 448 files) still has no QuickTime frame. PictureViewer's window test uses a fake
+decoder; the real FFmpeg image path has its own PPM test. This build adds HEVC and VP9-in-MP4 fixtures to
+the movie test; h264, hevc, vp9, qtrle and rpza decode, and AAC mixing is separate from listening.
 
 Gate timing, 30 November: all headless test binaries run in about 66s (menu audit ~40s), while the exact
 desktop command measured 166s at -j2 and 153s at -j6 on an idle MBP. The recorded 583–1043s overlapped
