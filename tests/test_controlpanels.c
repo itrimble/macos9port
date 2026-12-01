@@ -231,13 +231,13 @@ static void test_plugin_container_and_modules(const char *plugin_so) {
     CHECK(s != NULL);
     if (!s) return;
 
-    /* 10 built-ins (incl. Bluetooth and Extensions Manager) + 1 dynamically scanned .cdev shared library. */
-    CHECK(os999_cdev_count() == 11);
-    const char *const expected_ids[11] = {
+    /* 11 built-ins (incl. File Exchange, Bluetooth and Extensions Manager) + 1 scanned .cdev library. */
+    CHECK(os999_cdev_count() == 12);
+    const char *const expected_ids[12] = {
         "general", "sound", "appearance", "monitors", "keyboard_mouse",
-        "energy_saver", "memory", "network", "bluetooth", "extensions", "date_time"
+        "energy_saver", "memory", "network", "bluetooth", "extensions", "date_time", "file_exchange"
     };
-    for (int i = 0; i < 11; i++) CHECK(os999_cdev_find(expected_ids[i]) != NULL);
+    for (int i = 0; i < 12; i++) CHECK(os999_cdev_find(expected_ids[i]) != NULL);
     CHECK(os999_cdev_register(os999_cdev_general_module()) == -1); /* Duplicate rejected */
 
     menu_update(s);
@@ -282,7 +282,7 @@ static void test_plugin_container_and_modules(const char *plugin_so) {
     session_key(s, MENU_KEY_DOWN, 0);
     CHECK(control_panels_selected_index() == 4);
     session_key(s, FINDER_KEY_END, 0);
-    CHECK(control_panels_selected_index() == 10); /* End selects the last of 11 panels; auto-scrolls it into view */
+    CHECK(control_panels_selected_index() == 11); /* End selects the last of 12 panels; auto-scrolls it into view */
     session_key(s, FINDER_KEY_HOME, 0);
     CHECK(control_panels_selected_index() == 0);
 

@@ -16,7 +16,6 @@ static os999_cdev_host_t g_host;
 void control_panels_set_audio_hooks(const ControlPanelsAudioHooks *hooks) {
     g_audio_hooks = hooks;
 }
-
 static void host_play_sound(Session *s, const char *sound_name) {
     if (!sound_name || !sound_name[0]) return;
     if (s && s->sound_muted) return;
@@ -108,6 +107,7 @@ static void ensure_builtin_modules(void) {
         os999_cdev_memory_module(),
         os999_cdev_network_module(),
         os999_cdev_datetime_module(),
+        os999_cdev_file_exchange_module(),
         os999_cdev_bluetooth_module(),
         os999_cdev_extensions_module()
     };

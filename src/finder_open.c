@@ -9,6 +9,7 @@
 #include "finder_files.h"
 #include "native_launch.h"
 #include "font_book_window.h"
+#include "file_exchange.h"
 #include <stdio.h>
 #include <string.h>
 
@@ -61,12 +62,21 @@ void open_item(Session *s, Window *w, int index) {
     if (join_rel(rel, sizeof rel, w->rel, window_items(w)[index].name) != 0) {
         return;
     }
+    int fx = window_items(w)[index].kind == ITEM_FILE
+                 ? file_exchange_handler(s, window_items(w)[index].name)
+                 : FILE_EXCHANGE_AUTO;
     if (desktop_info_open(s, rel)) return;
+    if (fx == FILE_EXCHANGE_MOVIE) {
+        if (movie_window_open(s, window_items(w)[index].name, rel))
+            dialog_info(s, "Open", "Close a window first.");
+        else finder_recent_note(s, rel, 0);
+        return;
+    }
     int native = native_catalog_id(s->root, rel);
     if (native) { (void)native_app_open(s, native); return; }
     if (volume_builtin_font_book(s->root, rel)) { font_book_window_open(s); return; }
     int sit = session_is_sit(window_items(w)[index].name);
-    if (!sit && window_items(w)[index].kind == ITEM_FILE) {   /* a StuffIt archive with no useful name */
+    if (!sit && fx != FILE_EXCHANGE_TEXT && window_items(w)[index].kind == ITEM_FILE) {   /* a StuffIt archive with no useful name */
         char probe[OSPI_PATH];
         sit = volume_join(probe, sizeof probe, s->root, rel) == 0 && install_archive_sniff(probe);
     }
@@ -82,7 +92,7 @@ void open_item(Session *s, Window *w, int index) {
         return;
     }
     if (window_items(w)[index].kind == ITEM_FILE) {
-        if (movie_is_name(window_items(w)[index].name)) {
+        if (fx != FILE_EXCHANGE_TEXT && movie_is_name(window_items(w)[index].name)) {
             if (movie_window_open(s, window_items(w)[index].name, rel)) dialog_info(s, "Open", "Close a window first.");
             else finder_recent_note(s, rel, 0);
             return;
@@ -91,7 +101,7 @@ void open_item(Session *s, Window *w, int index) {
         char err[240];
         int opened = 1;
         err[0] = 0;
-        if (volume_join(full, sizeof full, s->root, rel) == 0) {
+        if (fx != FILE_EXCHANGE_TEXT && volume_join(full, sizeof full, s->root, rel) == 0) {
             opened = classic_open(s->root, full, window_items(w)[index].name, err, sizeof err);
         }
         if (!opened) finder_recent_note(s, rel, 1);
@@ -102,7 +112,7 @@ void open_item(Session *s, Window *w, int index) {
             return;
         }
         const SessionMediaHooks *mh = session_media_hooks();
-        if (mh && mh->is_media_file && mh->open_file && mh->is_media_file(full)) {
+        if (fx != FILE_EXCHANGE_TEXT && mh && mh->is_media_file && mh->open_file && mh->is_media_file(full)) {
             appearance_panel_close(); mh->open_file(s, full); finder_recent_note(s, rel, 0); return;
         }
         if (notes_open_document(s, window_items(w)[index].name, rel) <= 0) return;
