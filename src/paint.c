@@ -390,6 +390,7 @@ static void paint_window(Fb *fb, const Session *s, int index) {
             } else if (w->kind == WIN_PICTURE) { picture_window_paint(fb, w);
             } else if (w->kind == WIN_CALC) { calculator_paint(fb, w);
             } else if (w->kind == WIN_KEYCAPS) { keycaps_paint(fb, w);
+            } else if (w->kind == WIN_PROFILER) { profiler_window_paint(fb, w);
             } else {
                 paint_items(fb, s, w, &lay);
             }
