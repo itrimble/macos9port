@@ -62,6 +62,9 @@ static int16_t builtin_gestalt(MacRuntime *rt, uint32_t selector, uint32_t *resp
     case 0x666f6c64: *response = 1; return 0; /* fold: gestaltFindFolderPresent (bit 0), FindFolder in mac_alias.c */
     case 0x73746466: /* stdf: gestaltStandardFile58 (bit 0) only (mac_stdput.c, mac_stdfile.c). */
         *response = 1; return 0;
+    case 0x7174696d: /* qtim: QuickTime 4.0.3 when extensions are loaded (the startup extension is present). */
+        if (!rt->file_async_now) return -5551;
+        *response = 0x04030000; return 0;
     default: return -5551;
     }
 }

@@ -20,6 +20,13 @@ int main(void) {
     mac_cpu_set(rt.cpu, MAC_D0, 0x0005u);
     CHECK(mac_quicktime_service(&rt, 0xaaaa) == 0 && mac_cpu_get(rt.cpu, MAC_D0) == 0x0005u);
     CHECK(mac_quicktime_service(&rt, 0xa000) == 0);
+    mac_cpu_set(rt.cpu, MAC_D0, 0x7174696du);
+    int cr = mac_system_service(&rt, 0xa1ad);
+    CHECK(cr == 1 && (int16_t)mac_cpu_get(rt.cpu, MAC_D0) == -5551);
+    rt.file_async_now = 1;
+    mac_cpu_set(rt.cpu, MAC_D0, 0x7174696du);
+    CHECK(mac_system_service(&rt, 0xa1ad) == 1 && mac_cpu_get(rt.cpu, MAC_D0) == 0 &&
+          mac_cpu_get(rt.cpu, MAC_A0) == 0x04030000u);
     mac_cpu_destroy(rt.cpu);
     printf("mac_quicktime_service: %s\n", failures ? "FAILED" : "ok");
     return failures ? 1 : 0;
