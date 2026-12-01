@@ -90,16 +90,16 @@ not establish behavior for every application or replace the full gate.
 
 ## Current integration status
 
-Build 62 is the last code-bearing baseline as of 30 November 2026 (main `f62248a`, pushed to origin);
-Build 57 recorded 46–56, 58 added run retention, 59 masked 24-bit addresses and answered the small FOND,
-60 scoped test font roots, 61 synced docs, and 62 filled EmptyHandle, RelString and resource type calls.
-Each Mac has its own clone; the MBP checkout belongs to the watcher, and merges are pushed after a scan.
+Build 64 is the last code-bearing baseline as of 30 November 2026 (main `87bc3d0`, pushed to origin);
+Build 57 recorded 46–56, 58 retention, 59 24-bit masks/small FOND, 60 font roots, 61 docs, 62 missing
+traps, 63 the Build 62 record, and 64 the Date & Time panel. Each Mac has its own clone; the MBP checkout
+belongs to the watcher, and merges are pushed after a scan.
 
-Builds 46–62 (13–30 Nov): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
+Builds 46–64 (13–30 Nov): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
 startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered metadata (54),
-gate reuse (56), run retention (58), 24-bit QuickTime masks/small FOND (59), font-root scoping (60), docs
-(61), missing traps (62); 49, 51 and 55 did not promote. Build 62's MBP receipt is 448 files, with a
-passing signature and relocated seed; its desktop stage took 658s.
+gate reuse (56), run retention (58), 24-bit masks/small FOND (59), font roots (60), docs (61), missing
+traps (62), Build 62 record (63), Date & Time panel (64); 49, 51 and 55 did not promote. Build 64's MBP
+receipt is 448 files with a passing signature and relocated seed; its desktop stage took 777s.
 
 Evidence levels. Seen by Ian in a real window on the MBP (Build 35, 12 Nov): Monkey Island 1 launching
 and playing its intro. Scripted or headless only: YouTube hardware decode in the desktop (VideoToolbox,

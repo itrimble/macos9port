@@ -1,3 +1,4 @@
+#include "menu_clock.h"
 #include "desktop_info.h"
 #include "notes.h"
 #include "folder_view.h"
@@ -405,27 +406,7 @@ static void paint_menus(Fb *fb, Session *s) {
         if (i == 0) os999_draw_menu_apple(fb, r.x + 5, 0);
         else fb_text(fb, r.x + (r.w - fb_text_width(menu_title(i))) / 2 - 1, text_y(0, 19), open ? desktop_theme_color(THEME_PANEL) : desktop_theme_color(THEME_FOREGROUND), menu_title(i));
     }
-    time_t now = time(NULL);
-    struct tm tm;
-    localtime_r(&now, &tm);
-    char clock[32];
-    const char *fmt = s->clock_24h ? (s->clock_seconds ? "%a %H:%M:%S" : "%a %H:%M")
-                                   : (s->clock_seconds ? "%a %l:%M:%S %p" : "%a %l:%M %p");
-    strftime(clock, sizeof clock, fmt, &tm);
-    const char *clk = clock[0] == ' ' ? clock + 1 : clock;
-    int finder_w = fb_text_width(menu_title(7));
-    int clock_w = fb_text_width(clk);
-    int my = text_y(0, 19);
-    if (s->sw - finder_w - 12 < menus_right + 8) finder_w = -16;   /* no room: drop the label */
-    /* Narrow desktops (phone cover screens): shorten the clock, then drop it,
-     * rather than drawing it over the menu titles. */
-    if (s->sw - finder_w - 28 - clock_w < menus_right + 8) {
-        strftime(clock, sizeof clock, s->clock_24h ? "%H:%M" : "%l:%M", &tm);
-        clk = clock[0] == ' ' ? clock + 1 : clock;
-        clock_w = fb_text_width(clk);
-    }
-    if (s->sw - finder_w - 28 - clock_w >= menus_right + 8)
-        fb_text(fb, s->sw - finder_w - 28 - clock_w, my, desktop_theme_color(THEME_FOREGROUND), clk);
+    menu_clock_draw(s, fb, menus_right);
     if (s->menu < 0) { menu_paint_flash(fb, s); return; }
     menu_paint_popup(fb, s->menu, s->menu_hot);
     if (s->menu_child) menu_paint_popup(fb, s->menu_child, s->menu_child_hot);

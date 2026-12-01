@@ -59,9 +59,9 @@ on the M4 mini and the MBP. The mini ran 360.9s cold and 252.1s warm: SDL fell
 from 61.0s to 16.5s and the Chromium helper from 77.8s to 20.0s, leaving the
 desktop suite as most of the remaining time. The MBP receipt records 448 files,
 a verified signature and a passing relocated seed; GUI acceptance remains open.
-Builds 57–62 followed: the record, retention, 24-bit QuickTime masks with GetScript(0, 82),
-font-root scoping, docs, and EmptyHandle/RelString/resource type calls. Build 62 (tree
-`cafdec07`, 448 files) still has no frame; its desktop stage took 658s.
+Builds 57–64 followed: retention, 24-bit QuickTime masks with GetScript(0, 82), font-root scoping,
+docs, EmptyHandle/RelString/resource type calls, and the Date & Time panel. Build 64 (tree `13955417`,
+448 files) still has no QuickTime frame; its desktop stage took 777s.
 
 ## Historical baseline
 
