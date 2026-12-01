@@ -238,7 +238,7 @@ void session_command(Session *s, int cmd) {
         else notes_key(s, cmd == CMD_PASTE ? 'v' : 'a', MOD_CMD);
         return;
     }
-    if (calculator_command(s, cmd) || session_sit_command(s, cmd) || finder_labels_command(s, cmd) || finder_apps_command(s, cmd) || finder_print_command(s, cmd) || finder_recent_command(s, cmd) || finder_settings_command(s, cmd) || finder_search_command(s, cmd) || desktop_menu_command(s, cmd) || finder_command(s, cmd) || desktop_command(s, cmd) || desktop_help_command(s, cmd)) return;
+    if (stickies_command(s, cmd) || calculator_command(s, cmd) || session_sit_command(s, cmd) || finder_labels_command(s, cmd) || finder_apps_command(s, cmd) || finder_print_command(s, cmd) || finder_recent_command(s, cmd) || finder_settings_command(s, cmd) || finder_search_command(s, cmd) || desktop_menu_command(s, cmd) || finder_command(s, cmd) || desktop_command(s, cmd) || desktop_help_command(s, cmd)) return;
     if (folder_view_command(s, cmd)) {
         Window *w = finder_current(s);
         if (w && w->desktop_surface && cmd != CMD_VIEW_ICONS && cmd != CMD_VIEW_LIST && cmd != CMD_VIEW_BUTTONS)
