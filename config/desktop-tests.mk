@@ -328,6 +328,12 @@ test-cdev-bluetooth: build/test_cdev_bluetooth build/test_desktop_bt_view
 	./build/test_cdev_bluetooth assets/icons/ospi-icons.icl8
 	./build/test_desktop_bt_view
 test: test-cdev-bluetooth
+build/test_picture_decode: src/picture_decode.c include/picture_decode.h tests/test_picture_decode.c
+	@mkdir -p build
+	$(CC) $(CFLAGS) -Isrc $(FFMPEG_CFLAGS) -o $@ src/picture_decode.c tests/test_picture_decode.c $(FFMPEG_LIBS) -lm
+
+test: build/test_picture_decode
+
 build/test_quicktime: src/quicktime_decode.c src/quicktime_decode.h src/quicktime_movie.c include/quicktime_movie.h $(AUDIO_SRC) $(AUDIO_HDRS) tests/test_quicktime.c
 	mkdir -p build
 	$(CC) $(CFLAGS) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) -o $@ src/quicktime_decode.c src/quicktime_movie.c $(AUDIO_SRC) tests/test_quicktime.c $(SDL_LIBS) $(FFMPEG_LIBS) -pthread -lm

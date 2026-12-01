@@ -90,17 +90,17 @@ not establish behavior for every application or replace the full gate.
 
 ## Current integration status
 
-Build 68 is the last code-bearing baseline as of 1 December 2026 (main `f5bf6e6`, pushed to origin);
-Build 57 recorded 46–56, 58 retention, 59 24-bit masks/small FOND, 60 font roots, 61 docs, 62 traps,
-63 the Build 62 record, 64 Date & Time, 65 clock extraction, 66 timing record, 67 Control Strip, and 68
-Sherlock 999. Each Mac has its own clone; merges are pushed after a scan.
-Builds 46–68 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
+Build 71 is the last code-bearing baseline as of 1 December 2026 (main `a3d8514`, pushed to origin);
+Build 57 recorded 46–56, 58 retention, 59 24-bit masks, 60 font roots, 61 docs, 62 traps, 63 the Build
+62 record, 64 Date & Time, 65 clock extraction, 66 timing record, 67 Control Strip, 68 Sherlock 999, 69
+strip persistence, 70 File Exchange, and 71 PictureViewer.
+Builds 46–71 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
 startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered metadata (54),
 gate reuse (56), run retention (58), 24-bit masks/small FOND (59), font roots (60), docs (61), traps (62),
 Build 62 record (63), Date & Time (64), clock extraction (65), timing record (66), Control Strip (67),
-Sherlock 999 (68); 49, 51 and 55 did not promote. Build 68's MBP receipt is 448 files with a passing
-signature and relocated seed; its desktop stage took 571s, Build 67's 596s, both under host contention.
-
+Sherlock 999 (68), strip persistence (69), File Exchange (70), PictureViewer (71); 49, 51 and 55 did not
+promote. Build 71's MBP receipt is 448 files with a passing signature and relocated seed; desktop
+554s (70: 553s, 69: 558s), all under host contention.
 Evidence levels. Seen by Ian in a real window on the MBP (Build 35, 12 Nov): Monkey Island 1 launching
 and playing its intro. Scripted or headless only: YouTube hardware decode in the desktop (VideoToolbox,
 hardware=true, from Chromium's diagnostics; Ian heard and saw playback only in the standalone helper),
