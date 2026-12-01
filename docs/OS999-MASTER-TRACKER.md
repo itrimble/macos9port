@@ -90,16 +90,22 @@ not establish behavior for every application or replace the full gate.
 
 ## Current integration status
 
-Build 45 is the promoted baseline as of 13 November 2026 (main `d4101cf`, pushed to origin).
-Since 12 November the repository is not file-synced: each Mac has its own clone and the MBP checkout
-belongs to the integration watcher (see CLAUDE.md). Every merge below was pushed after a clean scan.
+Build 56 is the last code-bearing baseline as of 30 November 2026 (main `28c163c`, pushed to origin);
+Build 57 promotes this record. Since 12 November the repository is not file-synced: each Mac has its
+own clone and the MBP checkout belongs to the integration watcher (see CLAUDE.md); merges are pushed
+after a clean scan.
+
+Builds 46–56 (13–30 Nov): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
+startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered bundle metadata
+(54), gate input reuse (56); 46 recorded 33–45, and 49, 51 and 55's first attempt did not promote. The gate
+passed on the mini in 360.9s cold / 252.1s warm (SDL 61.0→16.5s, browser 77.8→20.0s); the MBP receipt has
+448 files and a passing relocated seed.
 
 Evidence levels. Seen by Ian in a real window on the MBP (Build 35, 12 Nov): Monkey Island 1 launching
-and playing its intro. Scripted or headless only: the YouTube hardware decode inside the desktop
-(VideoToolbox, hardware=true, from Chromium's diagnostics; Ian heard and saw playback only in the
-standalone helper), Thurrott.com loading inside the desktop (HTTP 200, TLS verified, two pages), and the
-QuickTime 4.0.3 installer running in OS999's runtime as far as installing QuickTime Player and the
-sample files into a scratch volume. QuickTime Player itself has not been run.
+and playing its intro. Scripted or headless only: YouTube hardware decode in the desktop (VideoToolbox,
+hardware=true, from Chromium's diagnostics; Ian heard and saw playback only in the standalone helper),
+Thurrott.com in the desktop (HTTP 200, TLS verified, two pages), and the QuickTime 4.0.3 installer
+installing Player and samples into a scratch volume. Player now runs headlessly to a GetScript(0, 82) halt.
 
 Builds 33–45, in order:
 
@@ -119,9 +125,9 @@ Builds 33–45, in order:
 - 44: Mac Roman file names and glyphs (`1dd6cb1`).
 - 45: the QuickTime installer installs QuickTime Player and samples: PBSetCatInfo, UprString (`a3abce1`).
 
-Open: a writable Resource Manager (the installer's next stop), QuickTime Player running and playing a
-movie in the runtime, TeachText's Apple decompressor (decision pending), Ian's own look at the embedded
-YouTube and Thurrott runs.
+Open: QuickTime Player playback (blocked at the INIT stack-switch/loader frame), HiDPI visual and device
+acceptance, TeachText's Apple decompressor (decision pending), and Ian's own look at the embedded YouTube
+and Thurrott runs.
 
 Builds 25–32, in order:
 
@@ -443,7 +449,6 @@ R4 relocation failed before startup because Brotli retained an unresolved
 @rpath dependency. R5 then exposed SDL2-compat's dynamic SDL3 dependency. Both
 failures are retained; no user volume was used. R6 resolves both failures.
 
-
 ## R6 artifact checkpoint and final gate preparation
 
 `build/OS999 Integration 20261107 R6.app` contains 29 bundled host libraries
@@ -477,7 +482,6 @@ completed this gate and main reconciliation; see the current checkpoint above.
 `make app` creates the base desktop/runtime/Quake bundle only. The complete
 browser, transitive-library, provenance, and relocated-launch gate is
 `scripts/integration-gate.sh`; plain packaging is not a complete-build receipt.
-
 
 ## Frozen gate 7 dependency failure
 

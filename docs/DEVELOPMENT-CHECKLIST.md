@@ -52,10 +52,14 @@ source-level dispositions in the local recovery audit; Get Info now reports crea
 time as unknown where a birth time is unavailable. Preserve other unreviewed snapshots and keep
 guest software, runtime volumes and secrets outside commits.
 
-The gate-speed candidate shares headless test objects and can reuse verified
-SDL and browser outputs from passing gates. On 28 November its clean local
-`make -j2 test all` passed in 198 seconds; the full integration gate and a
-comparable cold-versus-warm gate timing remain pending due to low disk space.
+The gate-speed candidate shares headless test objects and reuses verified SDL
+and browser outputs from passing gates. It was promoted as Build 56 on
+30 November 2026 from tree `4aeca3d0` (commit `28c163c`) after full gates passed
+on the M4 mini and the MBP. The mini ran 360.9s cold and 252.1s warm: SDL fell
+from 61.0s to 16.5s and the Chromium helper from 77.8s to 20.0s, leaving the
+desktop suite as most of the remaining time. The MBP receipt records 448 files,
+a verified signature and a passing relocated seed; GUI acceptance remains open.
+Build 57, a docs-only change, carries this record.
 
 ## Historical baseline
 
