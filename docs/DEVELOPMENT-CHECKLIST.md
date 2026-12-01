@@ -59,18 +59,19 @@ on the M4 mini and the MBP. The mini ran 360.9s cold and 252.1s warm: SDL fell
 from 61.0s to 16.5s and the Chromium helper from 77.8s to 20.0s, leaving the
 desktop suite as most of the remaining time. The MBP receipt records 448 files,
 a verified signature and a passing relocated seed; GUI acceptance remains open.
-Builds 57–103 followed: retention, 24-bit QuickTime masks with GetScript(0, 82), font-root scoping,
+Builds 57–105 followed: retention, 24-bit QuickTime masks with GetScript(0, 82), font-root scoping,
 docs, EmptyHandle/RelString/resource type calls, the Date & Time panel, the clock extraction, the Control
 Strip, Sherlock 999, File Exchange, PictureViewer, real image decoding, PDF first-page rendering, HEVC/VP9
 fixtures, Command/Option remapping, Calculator, load-tolerant progress tests, QuickTime's 82D3/82D4 probes,
 gestalt qtim, 68K QuickDraw device getters, an honest registration skip, Stickies, Key Caps, the handover,
 PDF page navigation, a plain-text SimpleText command, an SDK-free gate cache key, System Profiler and its
-paint fix, and a read-only Activity Monitor. Build 103 (tree `cfeb609`, 448 files) still has no QuickTime frame: Player skips
+paint fix, a read-only Activity Monitor, and a read-only Disk Utility volume report. Build 105 (tree
+`21848aa`, 448 files) still has no QuickTime frame: Player skips
 registration and halts at Component Manager `$AAA3` (PC `$42C4D4`). Stickies is one persistent note, not
 multiple colored floating notes. PictureViewer's window test uses a fake decoder; the FFmpeg image path has
 its own PPM test. The movie test decodes h264, hevc, vp9, qtrle and rpza; AAC mixing is separate from
-listening. Build 103's desktop gate took 903s; Build 100's 667s; idle cold is ~195s. Build 103 rebuilt SDL
-in 11s and browser in 22s after a rejected cache entry, far below the cold 142s/410s.
+listening. Build 105's desktop gate took 585s; idle cold is ~195s. Warm builds reuse SDL in 2s and browser
+in 11s, far below the cold 142s/410s. Disk Utility is read-only: mounting, ejecting and quotas are absent.
 
 Gate timing, 30 November: all headless test binaries run in about 66s (menu audit ~40s), while the exact
 desktop command measured 166s at -j2 and 153s at -j6 on an idle MBP. The recorded 583–1043s overlapped

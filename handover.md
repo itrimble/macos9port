@@ -6,16 +6,17 @@ receipt and watcher state; do not run old PIDs or rebuild a live bundle.
 
 ## Baseline and gate
 
-- `main` is Build 103 (`cfeb609`), 448-file receipt, pushed to origin.
+- `main` is Build 105 (`21848aa`), 448-file receipt, pushed to origin.
 - Key Caps landed as Build 94 (`576db0a`); the handover update was Build 95
   (`73aef53`); PDF page navigation was Build 96 (`581703e`); plain-text
   SimpleText was Build 97 (`60aaaec`); the SDK cache-key fix was Build 98
   (`3b87a0e`); System Profiler was Build 100 (`6ddd6bf`), its paint fix Build
-  102 (`96a8c34`), and the read-only Activity Monitor Build 103.
+  102 (`96a8c34`), the read-only Activity Monitor Build 103, and the
+  read-only Disk Utility Build 105.
 - The MBP has been heavily loaded by unrelated processes at times (live Build
   54 `ospi`, Escape from Butcher Bay and EternalDarkness). Gate stages have
   ranged from 56s to 4435s; do not treat host-contended times as regressions.
-  Build 103's desktop took 903s; Build 100's 667s.
+  Build 105's desktop took 585s.
 - Never edit the gate checkout. Work in an isolated worktree and queue with
   `scripts/integration-watch.py`; push `main` only after the receipt scan.
 
@@ -24,10 +25,12 @@ receipt and watcher state; do not run old PIDs or rebuild a live bundle.
 Desktop: Date & Time, Control Strip, Sherlock 999, File Exchange, PictureViewer
 (PNG/JPEG/GIF/WebP and multi-page PDF), real image decoding, HEVC/VP9-in-MP4
 movie fixtures, Command/Option remapping, Calculator, Stickies (one persistent
-note), Key Caps, System Profiler, Activity Monitor, and plain-text SimpleText.
+note), Key Caps, System Profiler, Activity Monitor, Disk Utility, and
+plain-text SimpleText.
 SimpleText creates a numbered document in Documents and opens it in the notes
-editor; styled runs and inline images are not implemented. System Profiler and
-Activity Monitor are read-only host reports. The gate cache key no longer
+editor; styled runs and inline images are not implemented. System Profiler,
+Activity Monitor and Disk Utility are read-only host reports; Disk Utility
+has no mount, eject or quota actions. The gate cache key no longer
 walks every SDK header. Manual acceptance boxes remain unchecked: QuickTime
 visual/audio, YouTube-in-desktop, Thurrott.com, HiDPI, F07.
 
