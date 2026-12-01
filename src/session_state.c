@@ -1,3 +1,4 @@
+#include "control_strip.h"
 #include "desktop_menu_status.h"
 #include "notes.h"
 #include "finder_desktop_surface.h"
@@ -103,7 +104,7 @@ Session *session_create(const char *root) {
     s->sound_preview_request = -1;
     s->sw = OSPI_W;
     s->sh = OSPI_H;
-    s->control_strip_visible = 0;   /* collapsed by default; the tab expands it */
+    control_strip_init(s);
     char wallpaper_preference[OSPI_PATH + 32];
     snprintf(wallpaper_preference, sizeof wallpaper_preference, "%s/.os999-wallpaper", s->root);
     desktop_wallpaper_init(NULL, wallpaper_preference);

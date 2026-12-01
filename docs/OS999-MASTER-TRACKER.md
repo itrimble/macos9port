@@ -90,16 +90,16 @@ not establish behavior for every application or replace the full gate.
 
 ## Current integration status
 
-Build 65 is the last code-bearing baseline as of 30 November 2026 (main `c237317`, pushed to origin);
+Build 68 is the last code-bearing baseline as of 1 December 2026 (main `f5bf6e6`, pushed to origin);
 Build 57 recorded 46–56, 58 retention, 59 24-bit masks/small FOND, 60 font roots, 61 docs, 62 traps,
-63 the Build 62 record, 64 the Date & Time panel, and 65 the clock extraction that kept paint.c at 482
-lines. Each Mac has its own clone; the MBP checkout belongs to the watcher, and merges are pushed after a scan.
-Builds 46–65 (13–30 Nov): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
+63 the Build 62 record, 64 Date & Time, 65 clock extraction, 66 timing record, 67 Control Strip, and 68
+Sherlock 999. Each Mac has its own clone; merges are pushed after a scan.
+Builds 46–68 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
 startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered metadata (54),
 gate reuse (56), run retention (58), 24-bit masks/small FOND (59), font roots (60), docs (61), traps (62),
-Build 62 record (63), Date & Time (64), clock extraction/paint cap (65); 49, 51 and 55 did not promote.
-Build 65's MBP receipt is 448 files with a passing signature and relocated seed; an idle exact desktop
-command measured 166s at -j2 and 153s at -j6, while the recorded 1043s overlapped local builds.
+Build 62 record (63), Date & Time (64), clock extraction (65), timing record (66), Control Strip (67),
+Sherlock 999 (68); 49, 51 and 55 did not promote. Build 68's MBP receipt is 448 files with a passing
+signature and relocated seed; its desktop stage took 571s, Build 67's 596s, both under host contention.
 
 Evidence levels. Seen by Ian in a real window on the MBP (Build 35, 12 Nov): Monkey Island 1 launching
 and playing its intro. Scripted or headless only: YouTube hardware decode in the desktop (VideoToolbox,

@@ -39,6 +39,9 @@ int main(int argc, char **argv) {
     session_paint(s, px, OSPI_W, OSPI_H);
     free(px);
     session_destroy(s);
+    s = session_create(root);                       /* expanded state persists */
+    CHECK(s != NULL && s->control_strip_visible == 1);
+    session_destroy(s);
     desktop_assets_reset();
     char cmd[200];
     snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);
