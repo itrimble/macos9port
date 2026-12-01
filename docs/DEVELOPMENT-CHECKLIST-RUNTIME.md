@@ -101,10 +101,12 @@ cannot draw. Guest QuickTime is still required for Q01–Q04. This window does
 not decode Cinepak, rpza, Sorenson, or MPEG, and it does not claim hardware
 video decoding.
 1 December 2026: in a 16 MB/24-bit probe the QuickTime loader's PBRead calls succeed and
-Player clears GetScript(0, 82). Build 84 answers Movie Toolbox selectors `$82D3`/`$82D4`, so the
-4.0.3 startup extension now loads and Player reaches its `$A986`/`$413DEE` idle loop. No movie is
-opened, and there is no frame or audio. The 68K QuickTime 3.0.2 Installer gets past
-Count1Types/Get1IndType but executes data at `$A89F`.
+Player clears GetScript(0, 82). Build 84 answers Movie Toolbox selectors `$82D3`/`$82D4`, Build 87
+reports `qtim` = 0x04030000, and Build 88 adds the 68K `$A829/$A82A/$A832` device getters. Player now
+passes its “install QuickTime 4.0” check and halts at Movie Toolbox selector `$02D4` (PC `$410F90`).
+That call site registers a `'regi'` component; it is a private registration path and is not stubbed,
+so no frame or audio. The 68K QuickTime 3.0.2 Installer gets past Count1Types/Get1IndType but executes
+data at `$A89F`.
 - [ ] Q01 Select an exact classic QuickTime/player version and architecture;
   inventory the guest components it requires. Preserve separately supplied
   installers and extensions outside Git. Do not substitute a modern host player.
