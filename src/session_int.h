@@ -22,6 +22,10 @@ int session_open_quake_demo(Session *s);
 int session_open_quake_app(Session *s); /* the Applications icon: full game, else the demo */
 void dialog_accept(Session *s);
 int control_strip_down(Session *s, int x, int y, int clicks);
+void bring_front(Session *s, int index);
+int calculator_command(Session *s, int cmd);
+int calculator_click(Session *s, int x, int y, int clicks);
+int calculator_key(Session *s, int key, int mods);
 int session_remap_mods(const Session *s, int mods);
 int sherlock_key(Session *s, int key, int mods);
 void open_item(Session *s, Window *w, int index);

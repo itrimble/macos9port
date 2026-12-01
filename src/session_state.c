@@ -1,3 +1,4 @@
+#include "calculator.h"
 #include "picture_window.h"
 #include "control_strip.h"
 #include "desktop_menu_status.h"
@@ -140,6 +141,7 @@ void session_destroy(Session *s) {
         for (int i = 0; i < s->nwin; i++) {
             if (s->win[i].kind == WIN_TERMINAL) terminal_window_close(s, &s->win[i]);
             movie_window_release(&s->win[i]);
+            calculator_release(&s->win[i]);
             picture_window_release(&s->win[i]);
             font_book_window_release(&s->win[i]);
             free(s->win[i].expanded_items);

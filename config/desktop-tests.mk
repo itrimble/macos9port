@@ -334,6 +334,11 @@ build/test_pdf_render: src/pdf_render.c include/pdf_render.h tests/test_pdf_rend
 
 test: build/test_pdf_render
 
+build/test_calculator: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_calculator.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_calculator.c $(FT_LIBS) -lm $(NET_LIBS)
+
+test: build/test_calculator
+
 build/test_modifier_remap: src/modifier_remap.c include/modifier_remap.h tests/test_modifier_remap.c
 	@mkdir -p build
 	$(CC) $(CFLAGS) -Isrc -o $@ src/modifier_remap.c tests/test_modifier_remap.c

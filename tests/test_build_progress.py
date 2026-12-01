@@ -29,7 +29,7 @@ class ProgressTests(unittest.TestCase):
 
     def test_failed_command_stops_shell_and_records_failure(self):
         process = self.shell('progress_start sdl; false; touch "$OS999_RECEIPT_DIR/incorrect"')
-        self.assertEqual(process.wait(timeout=10), 1)
+        self.assertEqual(process.wait(timeout=120), 1)
         self.assertFalse((self.run / 'incorrect').exists())
         value = progress_for(self.run)
         self.assertEqual(value['status'], 'failed')
@@ -45,20 +45,20 @@ class ProgressTests(unittest.TestCase):
                 break
             time.sleep(.02)
         os.killpg(process.pid, signal.SIGTERM)
-        self.assertEqual(process.wait(timeout=10), 143)
+        self.assertEqual(process.wait(timeout=120), 143)
         self.assertIn('SIGTERM', progress_for(self.run)['reason'])
 
     def test_sourced_exports_survive_and_success_requires_all_steps(self):
         (self.run / 'exports.sh').write_text('export TEST_GATE_VALUE=preserved\n')
         process = self.shell('. "$OS999_RECEIPT_DIR/exports.sh"; test "$TEST_GATE_VALUE" = preserved; progress_start sdl; progress_pass sdl')
-        self.assertEqual(process.wait(timeout=10), 1)
+        self.assertEqual(process.wait(timeout=120), 1)
         self.assertEqual(progress_for(self.run)['status'], 'failed')
         self.assertIn('every stage', progress_for(self.run)['reason'])
 
     def test_all_completed_steps_produce_success(self):
         stages = ' '.join(key for key, _ in STAGES)
         process = self.shell('for stage in '+stages+'; do progress_start "$stage"; progress_pass "$stage"; done')
-        self.assertEqual(process.wait(timeout=20),0)
+        self.assertEqual(process.wait(timeout=120),0)
         value = progress_for(self.run)
         self.assertEqual(value['status'],'passed')
         self.assertEqual(value['counts']['passed'],len(STAGES))

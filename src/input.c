@@ -53,7 +53,6 @@ static int icon_double(Session *s, int valid, int kind, const char *dir,
     snprintf(s->click_name, sizeof s->click_name, "%s", name);
     return (valid && s->input_now_ms > 0) ? repeat : (clicks >= 2 || repeat);
 }
-
 void session_down(Session *s, int x, int y, int clicks) {
     s->display_dimmed = 0; s->last_activity_ms = s->input_now_ms; s->menu_flash_end_ms = 0;
     finder_spring_finish(s, 0, 0, 0);
@@ -61,6 +60,7 @@ void session_down(Session *s, int x, int y, int clicks) {
     int prior_click = s->click_valid;
     s->click_valid = 0;
     if (control_strip_down(s, x, y, clicks)) return;
+    if (calculator_click(s, x, y, clicks)) return;
     if (finder_edit_down(s, x, y, clicks)) return;   /* placing the caret in a name */
     session_clamp(s);
     menu_update(s);
@@ -73,7 +73,6 @@ void session_down(Session *s, int x, int y, int clicks) {
     s->press_zone = Z_NONE;
     s->press_win = -1;
     s->press_item = -1;
-
     if (s->dialog) {
         if (finder_labels_down(s, x, y) || finder_settings_down(s, x, y)) return;
         Rect box, cancel, ok;
@@ -387,6 +386,7 @@ void session_key(Session *s, int key, int mods) {
     mods = session_remap_mods(s, mods);
     telemetry_key(s, key, mods);
     if (sherlock_key(s, key, mods)) return;
+    if (calculator_key(s, key, mods)) return;
     s->display_dimmed = 0; s->last_activity_ms = s->input_now_ms;
     if (s->down && (s->drag == 3 || s->drag == 4)) {
         if (key == 27) { s->down = s->drag = s->click_valid = 0; finder_spring_finish(s, 0, 0, 0); }
