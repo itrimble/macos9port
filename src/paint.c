@@ -409,7 +409,9 @@ static void paint_menus(Fb *fb, Session *s) {
     struct tm tm;
     localtime_r(&now, &tm);
     char clock[32];
-    strftime(clock, sizeof clock, "%a %l:%M %p", &tm);
+    const char *fmt = s->clock_24h ? (s->clock_seconds ? "%a %H:%M:%S" : "%a %H:%M")
+                                   : (s->clock_seconds ? "%a %l:%M:%S %p" : "%a %l:%M %p");
+    strftime(clock, sizeof clock, fmt, &tm);
     const char *clk = clock[0] == ' ' ? clock + 1 : clock;
     int finder_w = fb_text_width(menu_title(7));
     int clock_w = fb_text_width(clk);
@@ -418,7 +420,7 @@ static void paint_menus(Fb *fb, Session *s) {
     /* Narrow desktops (phone cover screens): shorten the clock, then drop it,
      * rather than drawing it over the menu titles. */
     if (s->sw - finder_w - 28 - clock_w < menus_right + 8) {
-        strftime(clock, sizeof clock, "%l:%M", &tm);
+        strftime(clock, sizeof clock, s->clock_24h ? "%H:%M" : "%l:%M", &tm);
         clk = clock[0] == ' ' ? clock + 1 : clock;
         clock_w = fb_text_width(clk);
     }

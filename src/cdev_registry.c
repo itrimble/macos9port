@@ -43,9 +43,16 @@ static int valid_descriptor(const os999_cdev_t *m) {
 }
 
 static int register_with_handle(const os999_cdev_t *m, void *dl_handle) {
-    if (!valid_descriptor(m) || g_module_count >= OS999_CDEV_MAX_MODULES) return -1;
-    if (os999_cdev_find(m->id) != NULL) return -1;
-    RegisteredCdev *slot = &g_modules[g_module_count++];
+    if (!valid_descriptor(m)) return -1;
+    RegisteredCdev *slot = NULL;
+    for (int i = 0; i < g_module_count; i++)
+        if (g_modules[i].active && g_modules[i].module.id && !strcmp(g_modules[i].module.id, m->id)) { slot = &g_modules[i]; break; }
+    if (slot) {
+        if (slot->dl_handle || !dl_handle) return -1;   /* only a volume plugin may replace a built-in */
+    } else {
+        if (g_module_count >= OS999_CDEV_MAX_MODULES) return -1;
+        slot = &g_modules[g_module_count++];
+    }
     memset(slot, 0, sizeof *slot);
     slot->module = *m;
     snprintf(slot->id_buf, sizeof slot->id_buf, "%s", m->id);

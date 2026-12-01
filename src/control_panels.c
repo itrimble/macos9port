@@ -107,6 +107,7 @@ static void ensure_builtin_modules(void) {
         os999_cdev_energy_module(),
         os999_cdev_memory_module(),
         os999_cdev_network_module(),
+        os999_cdev_datetime_module(),
         os999_cdev_bluetooth_module(),
         os999_cdev_extensions_module()
     };
@@ -127,7 +128,6 @@ int control_panels_session_init(Session *s) {
     }
     (void)os999_cp_store_load(store);
     s->cp_store = store;
-
     s->desktop_pattern = cp_clamp(
         os999_cp_store_get_int(store, "general", "desktop_pattern", 0), 0, 3);
     s->cursor_blink_ms = cp_clamp(
@@ -135,6 +135,8 @@ int control_panels_session_init(Session *s) {
     s->cursor_blink_set = 1;
     s->menu_blink_count = cp_clamp(
         os999_cp_store_get_int(store, "general", "menu_blink_count", 3), 0, 3);
+    s->clock_24h = os999_cp_store_get_bool(store, "date_time", "use_24_hour", 0);
+    s->clock_seconds = os999_cp_store_get_bool(store, "date_time", "show_seconds", 0);
     s->system_volume = cp_clamp(
         os999_cp_store_get_int(store, "sound", "volume", OS999_EFFECT_VOLUME_PERCENT), 0, 100);
     s->sound_muted = os999_cp_store_get_bool(store, "sound", "muted", !sound_preference_for_volume(s->root));

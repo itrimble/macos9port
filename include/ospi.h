@@ -287,6 +287,7 @@ struct Session {
     int display_color_mode, display_brightness, display_gamma, display_scanlines, display_integer_scale;
     int display_window_scale; /* percent; 0 means 100 */
     int key_repeat_rate, key_repeat_delay_ms, double_click_ms, wheel_speed, natural_scroll;
+    int clock_24h, clock_seconds;   /* Date & Time: menu-bar clock format */
     int held_key_active, held_key, held_mods;
     uint32_t held_since_ms, held_last_repeat_ms;
     char held_text[8];
