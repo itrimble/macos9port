@@ -1,3 +1,47 @@
+# Integration pickup — current progress (1 December 2026)
+
+This section supersedes the historical 5–7 November records below. Read
+[docs/OS999-MASTER-TRACKER.md](docs/OS999-MASTER-TRACKER.md) for the candidate,
+receipt and watcher state; do not run old PIDs or rebuild a live bundle.
+
+## Baseline and gate
+
+- `main` is Build 92 (`df61fc9`), 448-file receipt; Build 93 (Key Caps,
+  `83a8d63`) is queued as Build 94 and is still in the desktop gate stage.
+- Build 93 first failed only on `test_tailnet.py`, an unrelated Tailnet status
+  assertion; the same commit was retried. No code changed.
+- The MBP is heavily loaded by unrelated processes (a live Build 54 `ospi`,
+  Escape from Butcher Bay and EternalDarkness, each near a core; load average
+  about 24). Gate stages are 5–20× slower than the idle ~195s desktop build;
+  do not treat this as a code regression.
+- Never edit the gate checkout. Work in an isolated worktree and queue with
+  `scripts/integration-watch.py`; push `main` only after the receipt scan.
+
+## Landed since Build 58
+
+Desktop: Date & Time, Control Strip, Sherlock 999, File Exchange, PictureViewer
+(PNG/JPEG/GIF/WebP and first-page PDF), real image decoding, HEVC/VP9-in-MP4
+movie fixtures, Command/Option remapping, Calculator, Stickies (one persistent
+note), and Key Caps (pending Build 94). Manual acceptance boxes remain
+unchecked: QuickTime visual/audio, YouTube-in-desktop, Thurrott.com, HiDPI,
+F07.
+
+QuickTime 4.0.3 probe chain now: `$82D3/$82D4` startup probes handled (84),
+`gestalt('qtim')` reports `0x04030000` (87), 68K `$A829/$A82A/$A832` device
+getters (88), private `$02D4` registration returns `unimpErr` and `$02E2`
+reports not registered (90). Player then halts at Component Manager `$AAA3`
+(PC `$42C4D4`). No frame or audio; registration and component dispatch are not
+faked.
+
+## Next
+
+1. Finish the Build 94 gate and verify Key Caps.
+2. Investigate Component Manager `$AAA3` legitimately, or continue the app
+   roadmap (SimpleText/styled text remains the largest Wave 1 gap).
+3. Keep manual GUI/audio/HiDPI checks for Ian in a real window.
+
+---
+
 # Integration pickup — 7 November 2026
 
 Read [the master tracker](docs/OS999-MASTER-TRACKER.md) for the current candidate,
