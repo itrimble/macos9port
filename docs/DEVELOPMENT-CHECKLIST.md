@@ -59,7 +59,8 @@ on the M4 mini and the MBP. The mini ran 360.9s cold and 252.1s warm: SDL fell
 from 61.0s to 16.5s and the Chromium helper from 77.8s to 20.0s, leaving the
 desktop suite as most of the remaining time. The MBP receipt records 448 files,
 a verified signature and a passing relocated seed; GUI acceptance remains open.
-Build 57, a docs-only change, carries this record.
+Builds 57–59 followed: the record, run retention, and 24-bit QuickTime address masks with
+GetScript(0, 82). Build 59 (tree `0ccb793a`, 448 files) still has no captured frame.
 
 ## Historical baseline
 

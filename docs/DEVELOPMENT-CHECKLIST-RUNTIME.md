@@ -100,6 +100,9 @@ truncated header, a sample that sits outside the media block, and a movie it
 cannot draw. Guest QuickTime is still required for Q01–Q04. This window does
 not decode Cinepak, rpza, Sorenson, or MPEG, and it does not claim hardware
 video decoding.
+30 November 2026: in a 16 MB/24-bit probe the QuickTime loader's PBRead calls now succeed and
+Player clears GetScript(0, 82); it then idles at `$A986`/`$413DEE`. The INIT still exceeds its
+instruction budget at `$142`, and no frame or audio was captured.
 - [ ] Q01 Select an exact classic QuickTime/player version and architecture;
   inventory the guest components it requires. Preserve separately supplied
   installers and extensions outside Git. Do not substitute a modern host player.

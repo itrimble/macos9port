@@ -90,22 +90,22 @@ not establish behavior for every application or replace the full gate.
 
 ## Current integration status
 
-Build 56 is the last code-bearing baseline as of 30 November 2026 (main `28c163c`, pushed to origin);
-Build 57 promotes this record. Since 12 November the repository is not file-synced: each Mac has its
-own clone and the MBP checkout belongs to the integration watcher (see CLAUDE.md); merges are pushed
-after a clean scan.
+Build 59 is the last code-bearing baseline as of 30 November 2026 (main `91457b3`, pushed to origin);
+Build 57 recorded 46–56, Build 58 added run retention, Build 59 masks 24-bit guest addresses and answers
+the small FOND. Each Mac has its own clone; the MBP checkout belongs to the integration watcher and merges
+are pushed after a clean scan.
 
-Builds 46–56 (13–30 Nov): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
-startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered bundle metadata
-(54), gate input reuse (56); 46 recorded 33–45, and 49, 51 and 55's first attempt did not promote. The gate
-passed on the mini in 360.9s cold / 252.1s warm (SDL 61.0→16.5s, browser 77.8→20.0s); the MBP receipt has
-448 files and a passing relocated seed.
+Builds 46–59 (13–30 Nov): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
+startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered metadata (54),
+gate reuse (56), run retention (58), QuickTime 24-bit address masks and small FOND (59); 49, 51 and 55's
+first attempt did not promote. The mini ran 360.9s cold / 252.1s warm; Build 59's MBP receipt is 448 files,
+signature and relocated seed pass.
 
 Evidence levels. Seen by Ian in a real window on the MBP (Build 35, 12 Nov): Monkey Island 1 launching
 and playing its intro. Scripted or headless only: YouTube hardware decode in the desktop (VideoToolbox,
 hardware=true, from Chromium's diagnostics; Ian heard and saw playback only in the standalone helper),
 Thurrott.com in the desktop (HTTP 200, TLS verified, two pages), and the QuickTime 4.0.3 installer
-installing Player and samples into a scratch volume. Player now runs headlessly to a GetScript(0, 82) halt.
+installing Player and samples into a scratch volume. Player now clears GetScript(0, 82) in 24-bit mode and idles at `$A986`; the INIT still overshoots its budget.
 
 Builds 33–45, in order:
 
