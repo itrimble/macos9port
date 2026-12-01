@@ -3,6 +3,7 @@
 #include "picture_window.h"
 #include "profiler_window.h"
 #include "activity_window.h"
+#include "disk_utility.h"
 #include "calculator.h"
 #include "keycaps.h"
 #include "desktop_info.h"
@@ -393,6 +394,7 @@ static void paint_window(Fb *fb, const Session *s, int index) {
             } else if (w->kind == WIN_KEYCAPS) { keycaps_paint(fb, w);
             } else if (w->kind == WIN_PROFILER) { profiler_window_paint(fb, w);
             } else if (w->kind == WIN_ACTIVITY) { activity_window_paint(fb, w);
+            } else if (w->kind == WIN_DISK) { disk_utility_paint(fb, w);
             } else {
                 paint_items(fb, s, w, &lay);
             }

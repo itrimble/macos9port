@@ -2,6 +2,7 @@
 #include "picture_window.h"
 #include "profiler_window.h"
 #include "activity_window.h"
+#include "disk_utility.h"
 #include "volume_documents.h"
 #include "notes.h"
 #include "finder_desktop_positions.h"
@@ -240,7 +241,7 @@ void session_command(Session *s, int cmd) {
         else notes_key(s, cmd == CMD_PASTE ? 'v' : 'a', MOD_CMD);
         return;
     }
-    if (activity_command(s, cmd) || profiler_command(s, cmd) || simpletext_command(s, cmd) || keycaps_command(s, cmd) || stickies_command(s, cmd) || calculator_command(s, cmd) || session_sit_command(s, cmd) || finder_labels_command(s, cmd) || finder_apps_command(s, cmd) || finder_print_command(s, cmd) || finder_recent_command(s, cmd) || finder_settings_command(s, cmd) || finder_search_command(s, cmd) || desktop_menu_command(s, cmd) || finder_command(s, cmd) || desktop_command(s, cmd) || desktop_help_command(s, cmd)) return;
+    if (disk_utility_command(s, cmd) || activity_command(s, cmd) || profiler_command(s, cmd) || simpletext_command(s, cmd) || keycaps_command(s, cmd) || stickies_command(s, cmd) || calculator_command(s, cmd) || session_sit_command(s, cmd) || finder_labels_command(s, cmd) || finder_apps_command(s, cmd) || finder_print_command(s, cmd) || finder_recent_command(s, cmd) || finder_settings_command(s, cmd) || finder_search_command(s, cmd) || desktop_menu_command(s, cmd) || finder_command(s, cmd) || desktop_command(s, cmd) || desktop_help_command(s, cmd)) return;
     if (folder_view_command(s, cmd)) {
         Window *w = finder_current(s);
         if (w && w->desktop_surface && cmd != CMD_VIEW_ICONS && cmd != CMD_VIEW_LIST && cmd != CMD_VIEW_BUTTONS)

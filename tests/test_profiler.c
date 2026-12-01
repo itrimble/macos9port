@@ -1,6 +1,7 @@
 #include "desktop_assets.h"
 #include "profiler_window.h"
 #include "activity_window.h"
+#include "disk_utility.h"
 #include "ospi.h"
 
 #include <stdio.h>
@@ -41,6 +42,12 @@ int main(int argc, char **argv) {
     char expect[64];
     snprintf(expect, sizeof expect, "Current PID: %ld", (long)getpid());
     CHECK(strstr(a->text, expect) != NULL);
+    session_paint(s, px, OSPI_W, OSPI_H);
+    session_command(s, CMD_DISK_UTILITY);
+    CHECK(s->nwin > 0 && s->win[s->nwin - 1].kind == WIN_DISK);
+    Window *d = &s->win[s->nwin - 1];
+    CHECK(strstr(d->text, "OS999 Disk Utility") != NULL);
+    CHECK(strstr(d->text, "Read-only volume report") != NULL);
     session_paint(s, px, OSPI_W, OSPI_H);
     session_command(s, CMD_CLOSE_ALL);
     CHECK(s->nwin == 0);
