@@ -177,5 +177,45 @@ class QueueTests(unittest.TestCase):
         self.assertEqual(self.git('rev-parse', 'main'), self.base)
 
 
-if __name__ == '__main__':
+    def fake_run(self, name, started, artifact=None):
+        run = self.state / 'runs' / name
+        run.mkdir()
+        (run / 'progress.json').write_text(json.dumps({'started': started, 'status': 'passed'}))
+        if artifact:
+            (run / artifact).mkdir(parents=True)
+        return run
+
+    def test_retention_keeps_newest_latest_and_live(self):
+        runs = [self.fake_run('run-%d' % i, i, 'App.app' if i == 2 else None) for i in range(1, 6)]
+        (self.state / 'latest.json').write_text(json.dumps({'artifact': str(runs[1] / 'App.app')}))
+        removed = watch.prune(self.repo, self.state, 2, live_paths=[str(runs[2])])
+        self.assertEqual(removed, ['run-1'])
+        self.assertFalse(runs[0].exists())
+        for run in runs[1:]:
+            self.assertTrue(run.exists())
+
+    def test_retention_zero_disables_deletion(self):
+        runs = [self.fake_run('run-%d' % i, i) for i in range(1, 4)]
+        self.assertEqual(watch.prune(self.repo, self.state, 0, live_paths=[]), [])
+        for run in runs:
+            self.assertTrue(run.exists())
+
+    def test_retention_removes_worktree_before_directory(self):
+        old = self.fake_run('old', 1)
+        self.git('branch', 'retain-branch')
+        self.git('worktree', 'add', str(old / 'source'), 'retain-branch')
+        self.fake_run('new', 2)
+        removed = watch.prune(self.repo, self.state, 1, live_paths=[])
+        self.assertEqual(removed, ['old'])
+        self.assertFalse((old / 'source').exists())
+        self.assertNotIn(str(old / 'source'), self.git('worktree', 'list'))
+
+    def test_retention_protects_a_running_queue_item(self):
+        old = self.fake_run('old', 1)
+        self.fake_run('new', 2)
+        (self.state / 'queue' / 'running.json').write_text(json.dumps({'status': 'running', 'run': str(old)}))
+        self.assertEqual(watch.prune(self.repo, self.state, 1, live_paths=[]), [])
+        self.assertTrue(old.exists())
+
+if __name__ == "__main__":
     unittest.main()

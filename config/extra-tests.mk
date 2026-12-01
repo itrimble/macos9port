@@ -76,6 +76,12 @@ test-gate-pins:
 
 test: test-gate-pins
 
+.PHONY: test-integration-watch
+test-integration-watch:
+	python3 tests/test_integration_watch.py
+
+test: test-integration-watch
+
 build/test_quake_launch: src/quake_launch.c src/quake_data.c tests/test_quake_launch.c include/quake_launch.h include/quake_data.h
 	mkdir -p build
 	$(CC) $(CFLAGS) -o $@ src/quake_launch.c src/quake_data.c tests/test_quake_launch.c

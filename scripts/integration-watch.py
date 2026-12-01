@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 import time
@@ -179,7 +180,82 @@ def process(repo, state, gate):
             write_json(state / 'status.json', item)
 
 
-def watch_cycle(repo, state, gate):
+def run_started(run):
+    try:
+        return float(json.loads((run / 'progress.json').read_text()).get('started', 0))
+    except (OSError, ValueError, TypeError):
+        try:
+            return run.stat().st_mtime
+        except OSError:
+            return 0
+
+
+def live_commands():
+    try:
+        return subprocess.check_output(['ps', '-Ao', 'command='], text=True,
+                                       errors='replace', stderr=subprocess.DEVNULL).splitlines()
+    except (OSError, subprocess.SubprocessError):
+        return None
+
+
+def prune(repo, state, retain, live_paths=None):
+    """Delete old runs, keeping the newest N, latest.json's artifact, running queue items and live processes."""
+    if retain <= 0 or not (state / 'runs').is_dir():
+        return []
+    runs = []
+    for path in (state / 'runs').iterdir():
+        if path.is_symlink() or not path.is_dir():
+            continue
+        if (path / 'progress.json').is_file() or (path / 'receipt.json').is_file() or (path / 'source').is_dir():
+            runs.append(path)
+    if len(runs) <= retain:
+        return []
+    if live_paths is None:
+        live_paths = live_commands()
+        if live_paths is None:
+            print('retention skipped: cannot read the process list')
+            return []
+    keep = set(sorted(runs, key=run_started, reverse=True)[:retain])
+    latest = state / 'latest.json'
+    if latest.is_file():
+        try:
+            artifact = Path(json.loads(latest.read_text())['artifact']).resolve()
+            for run in runs:
+                if artifact.is_relative_to(run.resolve()):
+                    keep.add(run)
+        except (OSError, ValueError, KeyError, TypeError):
+            pass
+    for run in runs:
+        if any(str(run) in line for line in live_paths):
+            keep.add(run)
+    for item in sorted((state / 'queue').glob('*.json')):
+        try:
+            value = json.loads(item.read_text())
+        except (OSError, ValueError):
+            continue
+        if value.get('status') == 'running' and value.get('run'):
+            keep.add(Path(value['run']))
+    removed = []
+    for run in sorted(set(runs) - keep, key=run_started):
+        source = run / 'source'
+        if source.exists():
+            result = subprocess.run(['git', '-C', str(repo), 'worktree', 'remove', '--force', str(source)],
+                                    stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            if result.returncode:
+                print('retention kept ' + run.name + ': its worktree could not be removed')
+                continue
+        try:
+            shutil.rmtree(run)
+        except OSError as error:
+            print('retention kept ' + run.name + ': ' + str(error))
+            continue
+        removed.append(run.name)
+    if removed:
+        print('retention removed ' + ', '.join(removed))
+    return removed
+
+
+def watch_cycle(repo, state, gate, retain=3):
     """Expose observed readiness without manufacturing a build receipt."""
     status = {'pid': os.getpid(), 'last_poll': time.time(), 'repo': str(repo),
               'gate': str(gate), 'status': 'idle', 'reason': 'Waiting for explicit ready commits'}
@@ -198,6 +274,10 @@ def watch_cycle(repo, state, gate):
             process(repo, state, gate)
     except (ValueError, OSError, subprocess.CalledProcessError) as error:
         status.update(status='error', reason=str(error))
+    try:
+        prune(repo, state, retain)
+    except (OSError, ValueError, subprocess.SubprocessError) as error:
+        status['retention'] = 'skipped: ' + str(error)
     write_json(state / 'worker.json', status)
     return status
 
@@ -207,6 +287,8 @@ def cli():
     parser.add_argument('--repo', type=Path, default=Path.home() / 'projects/macos9port')
     parser.add_argument('--state', type=Path, default=Path.home() / 'Library/Application Support/OS999/Integration')
     parser.add_argument('--gate', type=Path)
+    parser.add_argument('--retain', type=int, default=3,
+                        help='keep the newest N run directories and their artifacts; 0 disables deletion')
     sub = parser.add_subparsers(dest='command', required=True)
     submit = sub.add_parser('ready')
     submit.add_argument('commit')
@@ -214,11 +296,18 @@ def cli():
     submit.add_argument('--title', default='OS999 feature integration')
     daemon = sub.add_parser('watch')
     daemon.add_argument('--interval', type=float, default=10)
-    for command in ('once', 'status', 'pause', 'resume', 'fingerprint'):
+    daemon.add_argument('--retain', type=int, default=argparse.SUPPRESS,
+                        help='keep the newest N run directories; 0 disables')
+    for command in ('status', 'pause', 'resume', 'fingerprint'):
         sub.add_parser(command)
+    once = sub.add_parser('once')
+    once.add_argument('--retain', type=int, default=argparse.SUPPRESS,
+                      help='keep the newest N run directories; 0 disables')
     retry = sub.add_parser('retry')
     retry.add_argument('commit')
     args = parser.parse_args()
+    if args.retain < 0:
+        parser.error('--retain must be zero or greater')
     repo, state = args.repo.resolve(), args.state.resolve()
     for child in ('queue', 'runs'):
         (state / child).mkdir(parents=True, exist_ok=True)
@@ -227,11 +316,12 @@ def cli():
         print(json.dumps(ready(repo, state, args.commit, args.depends, args.title), indent=2))
     elif args.command == 'once':
         process(repo, state, gate)
+        prune(repo, state, args.retain)
     elif args.command == 'watch':
         if args.interval < 1:
             parser.error('--interval must be at least one second')
         while True:
-            watch_cycle(repo, state, gate)
+            watch_cycle(repo, state, gate, args.retain)
             time.sleep(args.interval)
     elif args.command == 'pause':
         (state / 'paused').touch()
