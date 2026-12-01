@@ -1,10 +1,12 @@
 #include "desktop_assets.h"
 #include "profiler_window.h"
+#include "activity_window.h"
 #include "ospi.h"
 
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <unistd.h>
 char *mkdtemp(char *);
 
 static int failures;
@@ -30,6 +32,15 @@ int main(int argc, char **argv) {
     CHECK(s->nwin == before);   /* one profiler window, brought forward */
     uint32_t *px = calloc((size_t)(OSPI_W * OSPI_H), sizeof *px);
     CHECK(px != NULL);
+    session_paint(s, px, OSPI_W, OSPI_H);
+    session_command(s, CMD_ACTIVITY_MONITOR);
+    CHECK(s->nwin > 0 && s->win[s->nwin - 1].kind == WIN_ACTIVITY);
+    Window *a = &s->win[s->nwin - 1];
+    CHECK(strstr(a->text, "OS999 Activity Monitor") != NULL);
+    CHECK(strstr(a->text, "Processes:") != NULL);
+    char expect[64];
+    snprintf(expect, sizeof expect, "Current PID: %ld", (long)getpid());
+    CHECK(strstr(a->text, expect) != NULL);
     session_paint(s, px, OSPI_W, OSPI_H);
     session_command(s, CMD_CLOSE_ALL);
     CHECK(s->nwin == 0);
