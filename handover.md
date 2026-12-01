@@ -6,25 +6,25 @@ receipt and watcher state; do not run old PIDs or rebuild a live bundle.
 
 ## Baseline and gate
 
-- `main` is Build 92 (`df61fc9`), 448-file receipt; Build 93 (Key Caps,
-  `83a8d63`) is queued as Build 94 and is still in the desktop gate stage.
-- Build 93 first failed only on `test_tailnet.py`, an unrelated Tailnet status
-  assertion; the same commit was retried. No code changed.
-- The MBP is heavily loaded by unrelated processes (a live Build 54 `ospi`,
-  Escape from Butcher Bay and EternalDarkness, each near a core; load average
-  about 24). Gate stages are 5–20× slower than the idle ~195s desktop build;
-  do not treat this as a code regression.
+- `main` is Build 96 (`581703e`), 448-file receipt; Build 97 (plain-text
+  SimpleText, `6de2519`) is in the gate.
+- Key Caps landed as Build 94 (`576db0a`); the handover update was Build 95
+  (`73aef53`); PDF page navigation landed as Build 96 (`581703e`).
+- The MBP has been severely loaded by unrelated processes (live Build 54
+  `ospi`, Escape from Butcher Bay and EternalDarkness) and swapping heavily.
+  Gate stages have ranged from 56s to 4435s; do not treat host-contended times
+  as code regressions.
 - Never edit the gate checkout. Work in an isolated worktree and queue with
   `scripts/integration-watch.py`; push `main` only after the receipt scan.
 
 ## Landed since Build 58
 
 Desktop: Date & Time, Control Strip, Sherlock 999, File Exchange, PictureViewer
-(PNG/JPEG/GIF/WebP and first-page PDF), real image decoding, HEVC/VP9-in-MP4
+(PNG/JPEG/GIF/WebP and multi-page PDF), real image decoding, HEVC/VP9-in-MP4
 movie fixtures, Command/Option remapping, Calculator, Stickies (one persistent
-note), and Key Caps (pending Build 94). Manual acceptance boxes remain
-unchecked: QuickTime visual/audio, YouTube-in-desktop, Thurrott.com, HiDPI,
-F07.
+note), and Key Caps. SimpleText currently means a plain-text new document, not
+styled runs or inline images. Manual acceptance boxes remain unchecked:
+QuickTime visual/audio, YouTube-in-desktop, Thurrott.com, HiDPI, F07.
 
 QuickTime 4.0.3 probe chain now: `$82D3/$82D4` startup probes handled (84),
 `gestalt('qtim')` reports `0x04030000` (87), 68K `$A829/$A82A/$A832` device
@@ -35,10 +35,12 @@ faked.
 
 ## Next
 
-1. Finish the Build 94 gate and verify Key Caps.
-2. Investigate Component Manager `$AAA3` legitimately, or continue the app
-   roadmap (SimpleText/styled text remains the largest Wave 1 gap).
-3. Keep manual GUI/audio/HiDPI checks for Ian in a real window.
+1. Finish Build 97 and verify SimpleText.
+2. Promote the SDK cache-key fix: it stops hashing every SDK header before
+   cache reuse; existing caches rebuild once.
+3. Investigate Component Manager `$AAA3` legitimately, or continue the app
+   roadmap (styled text and inline images remain the largest Wave 1 gap).
+4. Keep manual GUI/audio/HiDPI checks for Ian in a real window.
 
 ---
 

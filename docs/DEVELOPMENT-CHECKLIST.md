@@ -59,16 +59,16 @@ on the M4 mini and the MBP. The mini ran 360.9s cold and 252.1s warm: SDL fell
 from 61.0s to 16.5s and the Chromium helper from 77.8s to 20.0s, leaving the
 desktop suite as most of the remaining time. The MBP receipt records 448 files,
 a verified signature and a passing relocated seed; GUI acceptance remains open.
-Builds 57–94 followed: retention, 24-bit QuickTime masks with GetScript(0, 82), font-root scoping,
+Builds 57–96 followed: retention, 24-bit QuickTime masks with GetScript(0, 82), font-root scoping,
 docs, EmptyHandle/RelString/resource type calls, the Date & Time panel, the clock extraction, the Control
 Strip, Sherlock 999, File Exchange, PictureViewer, real image decoding, PDF first-page rendering, HEVC/VP9
 fixtures, Command/Option remapping, Calculator, load-tolerant progress tests, QuickTime's 82D3/82D4 probes,
-gestalt qtim, 68K QuickDraw device getters, an honest registration skip, Stickies and Key Caps. Build 94
-(tree `856d8470`, 448 files) still has no QuickTime frame: Player skips registration and halts at Component
-Manager `$AAA3` (PC `$42C4D4`). Stickies is one persistent note, not multiple colored floating notes. This
-build adds PDF page navigation to PictureViewer. PictureViewer's window test uses a fake decoder; the FFmpeg
-image path has its own PPM test. The movie test decodes h264, hevc, vp9, qtrle and rpza; AAC mixing is
-separate from listening. The desktop gate took 2315s on a saturated host; idle cold is ~195s.
+gestalt qtim, 68K QuickDraw device getters, an honest registration skip, Stickies, Key Caps, the handover,
+and PDF page navigation. Build 96 (tree `1816989e`, 448 files) still has no QuickTime frame: Player skips
+registration and halts at Component Manager `$AAA3` (PC `$42C4D4`). Stickies is one persistent note, not
+multiple colored floating notes. PictureViewer's window test uses a fake decoder; the FFmpeg image path has
+its own PPM test. The movie test decodes h264, hevc, vp9, qtrle and rpza; AAC mixing is separate from
+listening. The desktop gate took 2325s on a saturated host; idle cold is ~195s.
 
 Gate timing, 30 November: all headless test binaries run in about 66s (menu audit ~40s), while the exact
 desktop command measured 166s at -j2 and 153s at -j6 on an idle MBP. The recorded 583–1043s overlapped

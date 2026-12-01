@@ -90,17 +90,17 @@ not establish behavior for every application or replace the full gate.
 
 ## Current integration status
 
-Build 94 is the last code-bearing baseline as of 1 December 2026 (main `576db0a`, pushed to origin);
+Build 96 is the last code-bearing baseline as of 1 December 2026 (main `581703e`, pushed to origin);
 Build 57 recorded 46–56, 58 retention, 59 24-bit masks, 60 font roots, 61 docs, 62 traps, 63 the Build
 62 record, 64 Date & Time, 65 clock extraction, 66 timing record, 67 Control Strip, 68 Sherlock 999, 69
-strip, 70 File Exchange, 71 PictureViewer, 73 image decode, 75 PDF, 77 codecs, 78 remap, 82 Calculator; 84 probes, 87 qtim, 88 devices, 90 registration, 91 Stickies, 94 Key Caps.
-Builds 46–94 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
+strip, 70 File Exchange, 71 PictureViewer, 73 image decode, 75 PDF, 77 codecs, 78 remap, 82 Calculator; 84 probes, 87 qtim, 88 devices, 90 registration, 91 Stickies, 94 Key Caps, 96 PDF pages.
+Builds 46–96 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
 startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered metadata (54),
 gate reuse (56), run retention (58), 24-bit masks/small FOND (59), font roots (60), docs (61), traps (62),
 Build 62 record (63), Date & Time (64), clock extraction (65), timing record (66), Control Strip (67),
 Sherlock 999 (68), strip persistence (69), File Exchange (70), PictureViewer (71), image decoder (73), PDF
 (75), HEVC/VP9 (77), remap (78), Calculator (82), QuickTime probes (84), qtim (87), 68K devices (88),
-registration skip (90), Stickies (91), Key Caps (94); 49, 51, 55, 72, 74, 76, 81, 86 and 93 failed. Build 94's receipt is 448 files, signed and relocated; desktop 2315s under severe host contention.
+registration skip (90), Stickies (91), Key Caps (94), handover (95), PDF pages (96); 49, 51, 55, 72, 74, 76, 81, 86 and 93 failed. Build 96's receipt is 448 files, signed and relocated; desktop 2325s under severe host contention.
 Evidence levels. Seen by Ian in a real window on the MBP (Build 35, 12 Nov): Monkey Island 1 launching
 and playing its intro. Scripted or headless only: YouTube hardware decode in the desktop (VideoToolbox,
 hardware=true, from Chromium's diagnostics; Ian heard and saw playback only in the standalone helper),

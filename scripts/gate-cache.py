@@ -71,7 +71,8 @@ def key(kind, repo, env):
                               if (sdk / name).is_file()}
     if not common['sdk_settings']:
         raise ValueError('SDK identity is unavailable')
-    common['sdk_files'] = inventory(sdk, include_modes=True, confined=True)
+    # SDKSettings identity is enough; hashing every SDK header made the SDL
+    # stage walk the whole toolchain before it could reuse a valid cache.
     if kind == 'sdl':
         common['prepare'] = digest(repo / 'scripts/prepare-sdl2.sh')
         pins = json.loads((Path(env['OS999_RECEIPT_DIR']) / 'pins.json').read_text())

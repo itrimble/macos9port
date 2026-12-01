@@ -112,6 +112,7 @@ class GateCacheTests(unittest.TestCase):
 
         with patch.object(cache, 'tool', side_effect=fake_tool):
             original = cache.key('browser', self.repo, env)
+            self.assertNotIn('sdk_files', original)
             self.assertEqual(original, cache.key('browser', self.repo, env))
             self.assertNotEqual(original, cache.key('browser', self.repo, dict(env, CFLAGS='-O0')))
             (cef / 'library').write_text('changed')
