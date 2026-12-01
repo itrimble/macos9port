@@ -59,18 +59,18 @@ on the M4 mini and the MBP. The mini ran 360.9s cold and 252.1s warm: SDL fell
 from 61.0s to 16.5s and the Chromium helper from 77.8s to 20.0s, leaving the
 desktop suite as most of the remaining time. The MBP receipt records 448 files,
 a verified signature and a passing relocated seed; GUI acceptance remains open.
-Builds 57–98 followed: retention, 24-bit QuickTime masks with GetScript(0, 82), font-root scoping,
+Builds 57–100 followed: retention, 24-bit QuickTime masks with GetScript(0, 82), font-root scoping,
 docs, EmptyHandle/RelString/resource type calls, the Date & Time panel, the clock extraction, the Control
 Strip, Sherlock 999, File Exchange, PictureViewer, real image decoding, PDF first-page rendering, HEVC/VP9
 fixtures, Command/Option remapping, Calculator, load-tolerant progress tests, QuickTime's 82D3/82D4 probes,
 gestalt qtim, 68K QuickDraw device getters, an honest registration skip, Stickies, Key Caps, the handover,
-PDF page navigation, a plain-text SimpleText command, and an SDK-free gate cache key. Build 98 (tree
-`3b87a0e`, 448 files) still has no QuickTime frame: Player skips
+PDF page navigation, a plain-text SimpleText command, an SDK-free gate cache key, the 99 docs record, and
+a read-only System Profiler. Build 100 (tree `6ddd6bf`, 448 files) still has no QuickTime frame: Player skips
 registration and halts at Component Manager `$AAA3` (PC `$42C4D4`). Stickies is one persistent note, not
 multiple colored floating notes. PictureViewer's window test uses a fake decoder; the FFmpeg image path has
 its own PPM test. The movie test decodes h264, hevc, vp9, qtrle and rpza; AAC mixing is separate from
-listening. The Build 98 desktop gate took 520s; Build 97 took 947s; idle cold is ~195s. Build 98's SDL
-stage took 142s and browser 410s after the cache-key change forced one rebuild.
+listening. Build 100's desktop gate took 667s; Build 99's 564s; Build 98's 520s; idle cold is ~195s.
+Build 100 reused cached SDL (2s) and browser (14s); Build 98 paid the post-key-change rebuild once.
 
 Gate timing, 30 November: all headless test binaries run in about 66s (menu audit ~40s), while the exact
 desktop command measured 166s at -j2 and 153s at -j6 on an idle MBP. The recorded 583–1043s overlapped

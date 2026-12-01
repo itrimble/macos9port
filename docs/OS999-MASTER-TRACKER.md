@@ -90,17 +90,17 @@ not establish behavior for every application or replace the full gate.
 
 ## Current integration status
 
-Build 98 is the last code-bearing baseline as of 1 December 2026 (main `3b87a0e`, pushed to origin).
-Builds 46–98 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
+Build 100 is the last code-bearing baseline as of 1 December 2026 (main `6ddd6bf`, pushed to origin).
+Builds 46–100 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
 startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered metadata (54),
 gate reuse (56), run retention (58), 24-bit masks/small FOND (59), font roots (60), docs (61), traps (62),
 Build 62 record (63), Date & Time (64), clock extraction (65), timing record (66), Control Strip (67),
 Sherlock 999 (68), strip persistence (69), File Exchange (70), PictureViewer (71), image decoder (73), PDF
 (75), HEVC/VP9 (77), remap (78), Calculator (82), QuickTime probes (84), qtim (87), 68K devices (88),
 registration skip (90), Stickies (91), Key Caps (94), handover (95), PDF pages (96), SimpleText (97),
-SDK cache key (98); 49, 51, 55, 72, 74, 76, 81, 86 and 93 failed. Build 98's receipt is 448 files, signed
-and relocated; desktop 520s, SDL 142s, browser 410s (one-time rebuild after the key change), mobile 84s,
-libraries 28s. Build 97's desktop was 947s. The gate cache key no longer hashes every SDK header.
+SDK cache key (98), docs (99), System Profiler (100); 49, 51, 55, 72, 74, 76, 81, 86 and 93 failed. Build
+100's receipt is 448 files, signed and relocated; desktop 667s, SDL 2s, browser 14s, mobile 85s, libraries
+34s. Build 99's desktop was 564s; Build 98's 520s. The gate cache key no longer hashes every SDK header.
 Evidence levels. Seen by Ian in a real window on the MBP (Build 35, 12 Nov): Monkey Island 1 launching
 and playing its intro. Scripted or headless only: YouTube hardware decode in the desktop (VideoToolbox,
 hardware=true, from Chromium's diagnostics; Ian heard and saw playback only in the standalone helper),
