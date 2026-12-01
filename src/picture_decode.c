@@ -1,4 +1,5 @@
 #include "picture_decode.h"
+#include "pdf_render.h"
 
 #include <libavcodec/avcodec.h>
 #include <libavformat/avformat.h>
@@ -8,6 +9,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <strings.h>
 #include <sys/stat.h>
 
 static void fail(char *err, size_t n, const char *message) {
@@ -22,6 +24,8 @@ int picture_decode_open(const char *path, uint32_t **pixels, int *w, int *h, cha
     if (lstat(path, &st) != 0 || !S_ISREG(st.st_mode) || st.st_size <= 0 || st.st_size > INT64_C(256) * 1024 * 1024) {
         fail(err, n, "Not a readable image file."); return -1;
     }
+    const char *dot = strrchr(path, '.');
+    if (dot && !strcasecmp(dot, ".pdf")) return pdf_render_first_page(path, pixels, w, h, err, n);
     AVFormatContext *fmt = NULL;
     if (avformat_open_input(&fmt, path, NULL, NULL) < 0) { fail(err, n, "Unknown image format."); return -1; }
     if (avformat_find_stream_info(fmt, NULL) < 0) { fail(err, n, "Could not read image metadata."); goto fail; }

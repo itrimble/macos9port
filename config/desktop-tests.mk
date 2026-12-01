@@ -328,9 +328,15 @@ test-cdev-bluetooth: build/test_cdev_bluetooth build/test_desktop_bt_view
 	./build/test_cdev_bluetooth assets/icons/ospi-icons.icl8
 	./build/test_desktop_bt_view
 test: test-cdev-bluetooth
-build/test_picture_decode: src/picture_decode.c include/picture_decode.h tests/test_picture_decode.c
+build/test_pdf_render: src/pdf_render.c include/pdf_render.h tests/test_pdf_render.c
 	@mkdir -p build
-	$(CC) $(CFLAGS) -Isrc $(FFMPEG_CFLAGS) -o $@ src/picture_decode.c tests/test_picture_decode.c $(FFMPEG_LIBS) -lm
+	$(CC) $(CFLAGS) -Isrc -o $@ src/pdf_render.c tests/test_pdf_render.c $(PDF_LIBS) -lm
+
+test: build/test_pdf_render
+
+build/test_picture_decode: src/picture_decode.c src/pdf_render.c include/picture_decode.h include/pdf_render.h tests/test_picture_decode.c
+	@mkdir -p build
+	$(CC) $(CFLAGS) -Isrc $(FFMPEG_CFLAGS) -o $@ src/picture_decode.c src/pdf_render.c tests/test_picture_decode.c $(FFMPEG_LIBS) $(PDF_LIBS) -lm
 
 test: build/test_picture_decode
 
@@ -361,7 +367,7 @@ test: test-controlpanels
 
 QT_LIFECYCLE_SRC := $(CORE) $(AUDIO_SRC) $(VIDEO_SRC) src/desktop_host.c src/desktop_sound.c src/media_player_panel.c src/winamp_skin.c $(STARTUP_SRC)
 build/test_quicktime_lifecycle: $(QT_LIFECYCLE_SRC) $(STORAGE_A) tests/test_quicktime_lifecycle.c $(HDRS) $(AUDIO_HDRS) include/desktop_host.h
-	$(CC) $(CFLAGS) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) -o $@ $(QT_LIFECYCLE_SRC) $(STORAGE_LINK) tests/test_quicktime_lifecycle.c $(SDL_LIBS) $(FFMPEG_LIBS) $(FT_LIBS) $(NET_LIBS) -pthread -lm
+	$(CC) $(CFLAGS) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) -o $@ $(QT_LIFECYCLE_SRC) $(STORAGE_LINK) tests/test_quicktime_lifecycle.c $(SDL_LIBS) $(FFMPEG_LIBS) $(PDF_LIBS) $(FT_LIBS) $(NET_LIBS) -pthread -lm
 test-quicktime: build/test_quicktime_lifecycle
 
 # Safety fixtures deliberately stub unrelated volume APIs; do not link CORE.
@@ -386,7 +392,7 @@ test-native-apps: build/test_native_apps
 test: test-native-apps
 
 build/test_native_host: $(QT_LIFECYCLE_SRC) $(STORAGE_A) tests/test_native_host.c $(HDRS) $(AUDIO_HDRS) include/desktop_host.h
-	$(CC) $(CFLAGS) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) -o $@ $(QT_LIFECYCLE_SRC) $(STORAGE_LINK) tests/test_native_host.c $(SDL_LIBS) $(FFMPEG_LIBS) $(FT_LIBS) $(NET_LIBS) -pthread -lm
+	$(CC) $(CFLAGS) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) -o $@ $(QT_LIFECYCLE_SRC) $(STORAGE_LINK) tests/test_native_host.c $(SDL_LIBS) $(FFMPEG_LIBS) $(PDF_LIBS) $(FT_LIBS) $(NET_LIBS) -pthread -lm
 test-native-apps: build/test_native_host
 
 build/test_documents: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_documents.c $(HDRS) $(CORE_OBJS)

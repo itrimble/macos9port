@@ -19,7 +19,7 @@ int picture_is_name(const char *name) {
     if (!dot) return 0;
     return !strcasecmp(dot, ".png") || !strcasecmp(dot, ".jpg") || !strcasecmp(dot, ".jpeg") ||
            !strcasecmp(dot, ".gif") || !strcasecmp(dot, ".webp") || !strcasecmp(dot, ".pict") ||
-           !strcasecmp(dot, ".pct") || !strcasecmp(dot, ".ppm");
+           !strcasecmp(dot, ".pct") || !strcasecmp(dot, ".ppm") || !strcasecmp(dot, ".pdf");
 }
 
 void picture_window_release(Window *w) {

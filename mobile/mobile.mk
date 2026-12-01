@@ -70,12 +70,13 @@ icons: $(OUT)/mobile_icons
 MOBILE_AUDIO := src/media_player_panel.c src/winamp_skin.c src/audio_decoder.c src/audio_dsp.c src/audio_midi.c src/audio_output.c src/audio_service.c
 FFMPEG_CFLAGS := $(shell pkg-config --cflags libavformat libavcodec libswresample libavutil libswscale 2>/dev/null)
 FFMPEG_LIBS := $(shell pkg-config --libs libavformat libavcodec libswresample libavutil libswscale 2>/dev/null)
-SIM := src/quicktime_decode.c src/quicktime_movie.c src/quicktime_backend.c src/picture_decode.c $(MOBILE_AUDIO) mobile/sdl/mobile_main.c mobile/sdl/mobile_platform.c src/desktop_host.c src/desktop_sound.c $(KBD_DIR)/src/kbd_sdl.c $(KBD_DIR)/src/kbd_haptics.c
+PDF_LIBS := $(if $(filter Darwin,$(shell uname -s)),-framework CoreGraphics -framework CoreFoundation,)
+SIM := src/quicktime_decode.c src/quicktime_movie.c src/quicktime_backend.c src/picture_decode.c src/pdf_render.c $(MOBILE_AUDIO) mobile/sdl/mobile_main.c mobile/sdl/mobile_platform.c src/desktop_host.c src/desktop_sound.c $(KBD_DIR)/src/kbd_sdl.c $(KBD_DIR)/src/kbd_haptics.c
 ifeq ($(shell uname -s),Darwin)
 SDL_LIBS += -lobjc
 endif
 $(OUT)/os999-mobile-sim: $(SHARED) $(STORAGE_A) $(SIM) $(HDRS) | $(OUT)
-	$(CC) $(CFLAGS) $(MCPPFLAGS) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) $(SHARED) $(STORAGE_A) $(SIM) $(SDL_LIBS) $(FFMPEG_LIBS) $(FT_LIBS) $(NET_LIBS) $(STORAGE_LIBS) -pthread -lm -o $@
+	$(CC) $(CFLAGS) $(MCPPFLAGS) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) $(SHARED) $(STORAGE_A) $(SIM) $(SDL_LIBS) $(FFMPEG_LIBS) $(PDF_LIBS) $(FT_LIBS) $(NET_LIBS) $(STORAGE_LIBS) -pthread -lm -o $@
 
 sim: $(OUT)/os999-mobile-sim
 

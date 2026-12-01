@@ -51,7 +51,12 @@ STORAGE_A := $(STORAGE_OUT)/libos999storage.a
 STORAGE_LINK = $(STORAGE_A) $(STORAGE_LIBS)
 CFLAGS += -Istorage/include
 
-VIDEO_SRC := src/quicktime_decode.c src/quicktime_movie.c src/quicktime_backend.c src/picture_decode.c
+ifeq ($(shell uname -s),Darwin)
+PDF_LIBS := -framework CoreGraphics -framework CoreFoundation
+else
+PDF_LIBS :=
+endif
+VIDEO_SRC := src/quicktime_decode.c src/quicktime_movie.c src/quicktime_backend.c src/picture_decode.c src/pdf_render.c
 AUDIO_SRC := src/audio_decoder.c src/audio_dsp.c src/audio_midi.c src/audio_output.c src/audio_service.c
 AUDIO_HDRS := include/sound_preferences.h include/native_apps.h include/movie_host.h include/quicktime_movie.h src/quicktime_decode.h include/osa.h include/osa_bridge.h include/osa_events.h include/osa_json.h include/osa_session.h include/volume_directory.h include/audio_decoder.h include/audio_dsp.h include/audio_midi.h include/audio_output.h include/audio_service.h
 
@@ -106,7 +111,7 @@ endif
 include config/desktop-bluetooth.mk
 build/ospi: $(DESKTOP_BT_APP_SRC) $(DESKTOP_BT_APP_HDR) $(DESKTOP_BT_APP_HOST) $(DESKTOP_BT_APP_ARCHIVES) $(SHORTCUT_HOST) include/desktop_shortcuts.h $(PRINT_HOST) $(CORE) $(STORAGE_A) $(AUDIO_SRC) $(VIDEO_SRC) src/winamp_skin.c src/media_player_panel.c $(STARTUP_SRC) src/ext_boot.c src/main.c src/desktop_display.c src/desktop_guest.c src/desktop_host.c src/desktop_sound.c $(HDRS) $(AUDIO_HDRS) include/winamp_skin.h include/media_player_panel.h $(STARTUP_HDR) include/ext_boot.h include/desktop_display.h include/desktop_guest.h include/desktop_host.h include/desktop_sound.h $(BROWSER_SRC) $(BROWSER_OVERLAY) $(BROWSER_HDRS)
 	mkdir -p build
-	$(CC) $(CFLAGS) $(DESKTOP_BT_APP_INC) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) -o $@ $(DESKTOP_BT_APP_SRC) $(DESKTOP_BT_APP_HOST) $(SHORTCUT_HOST) $(PRINT_HOST) $(CORE) $(STORAGE_LINK) $(AUDIO_SRC) $(VIDEO_SRC) src/winamp_skin.c src/media_player_panel.c $(STARTUP_SRC) src/ext_boot.c src/main.c src/desktop_display.c src/desktop_guest.c src/desktop_host.c src/desktop_sound.c $(BROWSER_SRC) $(BROWSER_OVERLAY) $(SDL_LIBS) $(FFMPEG_LIBS) $(FT_LIBS) $(BROWSER_LIBS) -pthread -lm $(NET_LIBS) $(DESKTOP_BT_APP_ARCHIVES) $(DESKTOP_BT_APP_LIBS)
+	$(CC) $(CFLAGS) $(DESKTOP_BT_APP_INC) $(SDL_CFLAGS) $(FFMPEG_CFLAGS) -o $@ $(DESKTOP_BT_APP_SRC) $(DESKTOP_BT_APP_HOST) $(SHORTCUT_HOST) $(PRINT_HOST) $(CORE) $(STORAGE_LINK) $(AUDIO_SRC) $(VIDEO_SRC) src/winamp_skin.c src/media_player_panel.c $(STARTUP_SRC) src/ext_boot.c src/main.c src/desktop_display.c src/desktop_guest.c src/desktop_host.c src/desktop_sound.c $(BROWSER_SRC) $(BROWSER_OVERLAY) $(SDL_LIBS) $(FFMPEG_LIBS) $(PDF_LIBS) $(FT_LIBS) $(BROWSER_LIBS) -pthread -lm $(NET_LIBS) $(DESKTOP_BT_APP_ARCHIVES) $(DESKTOP_BT_APP_LIBS)
 
 build/test_os999_startup: $(STARTUP_SRC) src/font.c tests/test_os999_startup.c $(STARTUP_HDR) include/draw.h
 	mkdir -p build
@@ -251,6 +256,7 @@ test: build/test_os999_startup build/test_os999_startup_bar build/test_ospi buil
 	./build/test_cdev_file_exchange
 	./build/test_picture_window
 	./build/test_picture_decode
+	./build/test_pdf_render
 	./build/test_terminal
 	./build/test_terminal_history
 	./build/test_telemetry
