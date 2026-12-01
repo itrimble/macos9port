@@ -1,6 +1,7 @@
 #include "menu_clock.h"
 #include "sherlock.h"
 #include "picture_window.h"
+#include "profiler_window.h"
 #include "calculator.h"
 #include "keycaps.h"
 #include "desktop_info.h"

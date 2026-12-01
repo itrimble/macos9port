@@ -338,7 +338,10 @@ build/test_simpletext: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_simpletext
 	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_simpletext.c $(FT_LIBS) -lm $(NET_LIBS)
 
 test: build/test_simpletext
+build/test_profiler: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_profiler.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
+	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_profiler.c $(FT_LIBS) -lm $(NET_LIBS)
 
+test: build/test_profiler
 build/test_keycaps: $(CORE) $(STORAGE_A) $(STARTUP_SRC) tests/test_keycaps.c $(HDRS) $(STARTUP_HDR) $(CORE_OBJS)
 	$(CC) $(CFLAGS) -Isrc -o $@ $(CORE_OBJS) $(STORAGE_LINK) $(STARTUP_SRC) tests/test_keycaps.c $(FT_LIBS) -lm $(NET_LIBS)
 

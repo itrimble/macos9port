@@ -135,7 +135,7 @@ static void update_items(Session *s, MenuItem *items, int count) {
         case CMD_MENU_PANELS: case CMD_MENU_RECENT_APPS: case CMD_MENU_RECENT_DOCS: yes = 1; break;
         case CMD_NEW_NOTE: yes = !s->browser_focused && !s->guest_focused; break;
         case CMD_NEW_FOLDER: yes = !w || !w->search_results; break;
-        case CMD_ABOUT: case CMD_CALCULATOR: case CMD_STICKIES: case CMD_KEYCAPS: case CMD_SIMPLE_TEXT: case CMD_CONTROL_PANELS: case CMD_CP_GENERAL: case CMD_CP_SOUND:
+        case CMD_ABOUT: case CMD_CALCULATOR: case CMD_STICKIES: case CMD_KEYCAPS: case CMD_SIMPLE_TEXT: case CMD_SYSTEM_PROFILER: case CMD_CONTROL_PANELS: case CMD_CP_GENERAL: case CMD_CP_SOUND:
         case CMD_CP_MONITORS: case CMD_CP_KEYBOARD: case CMD_CP_ENERGY:
         case CMD_CP_MEMORY: case CMD_CP_NETWORK: case CMD_CP_BLUETOOTH: case CMD_CP_EXTENSIONS:
         case CMD_APPEARANCE_DESKTOP: case CMD_FONT_BOOK: case CMD_INSTALL: case CMD_CLASSIC_APPS:

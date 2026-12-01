@@ -1,0 +1,44 @@
+#include "desktop_assets.h"
+#include "profiler_window.h"
+#include "ospi.h"
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+char *mkdtemp(char *);
+
+static int failures;
+#define CHECK(c) do { if (!(c)) { fprintf(stderr, "FAIL %d: %s\n", __LINE__, #c); failures++; } } while (0)
+
+int main(int argc, char **argv) {
+    CHECK(desktop_assets_load(argc > 1 ? argv[1] : "assets/icons/ospi-icons.icl8"));
+    char root[] = "/tmp/os999-profiler-XXXXXX";
+    CHECK(mkdtemp(root) != NULL);
+    CHECK(volume_seed(root) == 0);
+    Session *s = session_create(root);
+    CHECK(s != NULL);
+    if (!s) return 1;
+    session_command(s, CMD_SYSTEM_PROFILER);
+    CHECK(s->nwin > 0 && s->win[s->nwin - 1].kind == WIN_PROFILER);
+    Window *w = &s->win[s->nwin - 1];
+    CHECK(strstr(w->text, "OS999 System Profiler") != NULL);
+    CHECK(strstr(w->text, "Architecture:") != NULL);
+    CHECK(strstr(w->text, "Memory:") != NULL);
+    CHECK(strstr(w->text, root) != NULL);
+    int before = s->nwin;
+    session_command(s, CMD_SYSTEM_PROFILER);
+    CHECK(s->nwin == before);   /* one profiler window, brought forward */
+    uint32_t *px = calloc((size_t)(OSPI_W * OSPI_H), sizeof *px);
+    CHECK(px != NULL);
+    session_paint(s, px, OSPI_W, OSPI_H);
+    session_command(s, CMD_CLOSE_ALL);
+    CHECK(s->nwin == 0);
+    free(px);
+    session_destroy(s);
+    desktop_assets_reset();
+    char cmd[200];
+    snprintf(cmd, sizeof cmd, "rm -rf '%s'", root);
+    CHECK(system(cmd) == 0);
+    printf("profiler: %s\n", failures ? "FAILED" : "ok");
+    return failures ? 1 : 0;
+}
