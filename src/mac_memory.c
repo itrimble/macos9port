@@ -203,6 +203,19 @@ int mac_memory_service(MacRuntime *rt, uint16_t opcode) {
         result(cpu, owner ? 0 : -111);
         return 1;
     }
+    if (call == 0x2b) { /* EmptyHandle: release the relocatable block but keep the handle record and its state. */
+        MacHandle *h = lookup(rt, a0, 1);
+        if (!h) result(cpu, -109);
+        else if (h->loaded_code) result(cpu, -117);
+        else {
+            if (h->pointer) mac_runtime_free_data(rt, h->pointer);
+            h->pointer = 0;
+            h->size = 0;
+            mac_cpu_write(cpu, h->handle, 4, 0);
+            result(cpu, 0);
+        }
+        return 1;
+    }
     if (call == 0x1f || call == 0x23) { /* DisposePtr / DisposeHandle. */
         MacHandle *h = lookup(rt, a0, call == 0x23);
         if (!h) result(cpu, -109);

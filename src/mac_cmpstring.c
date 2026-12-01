@@ -33,7 +33,7 @@ int mac_cmpstring_service(MacRuntime *rt, uint16_t opcode) {
         if (!rt || !rt->cpu || mac_cpu_halted(rt->cpu)) return -1;
         return upper_string(rt);
     }
-    if (opcode >= 0xa800 || (opcode & 0xff) != 0x3c) return 0;
+    if (opcode >= 0xa800 || ((opcode & 0xff) != 0x3c && (opcode & 0xff) != 0x50)) return 0;
     if (!rt || !rt->cpu || mac_cpu_halted(rt->cpu)) return -1;
     MacCpu *cpu = rt->cpu;
     uint32_t a0 = mac_cpu_get(cpu, MAC_A0), a1 = mac_cpu_get(cpu, MAC_A1), d0 = mac_cpu_get(cpu, MAC_D0);
@@ -42,12 +42,18 @@ int mac_cmpstring_service(MacRuntime *rt, uint16_t opcode) {
         mac_cpu_halt(cpu, "CmpString string range is outside guest RAM."); return -1;
     }
     int sensitive = (opcode & 0x200) != 0;
-    int differ = n0 != n1;
+    int differ = 0, order = 0;
+    uint32_t common = n0 < n1 ? n0 : n1;
     const uint8_t *m = mac_cpu_ram(cpu);
-    for (uint32_t i = 0; !differ && i < n0; i++) {
+    for (uint32_t i = 0; !differ && i < common; i++) {
         unsigned x = m[a0 + i], y = m[a1 + i];
         if (!sensitive) { if (x >= 'a' && x <= 'z') x -= 32; if (y >= 'a' && y <= 'z') y -= 32; }
-        if (x != y) differ = 1;
+        if (x != y) { differ = 1; order = x < y ? -1 : 1; }
+    }
+    if (!differ && n0 != n1) { differ = 1; order = n0 < n1 ? -1 : 1; }
+    if ((opcode & 0xff) == 0x50) {   /* RelString: signed ordering, not CmpString's boolean. */
+        mac_cpu_set(cpu, MAC_D0, (uint32_t)(int32_t)order);
+        return 1;
     }
     mac_cpu_set(cpu, MAC_D0, differ ? 1 : 0);
     uint32_t sr = mac_cpu_get(cpu, MAC_SR) & ~15u;

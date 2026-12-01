@@ -279,6 +279,21 @@ static void master_and_grow_zone(void) {
     mac_runtime_destroy(&rt);
 }
 
+static void empty_handle(void) {
+    MacRuntime rt = {0}; rt.cpu = mac_cpu_create(65536);
+    CHECK(rt.cpu != NULL); if (!rt.cpu) return;
+    rt.heap_next = 0x1000; rt.heap_limit = 0x8000;
+    CHECK(call(&rt, 0xa022, 0, 16) == 1);
+    uint32_t h = mac_cpu_get(rt.cpu, MAC_A0), p = mac_cpu_read(rt.cpu, h, 4);
+    CHECK(h != 0 && p != 0);
+    memset(mac_cpu_ram(rt.cpu) + p, 0x5a, 16);
+    CHECK(call(&rt, 0xa02b, h, 0) == 1); error_is(&rt, 0);
+    CHECK(mac_cpu_read(rt.cpu, h, 4) == 0);                 /* handle survives, block is gone */
+    CHECK(call(&rt, 0xa025, h, 0) == 1 && mac_cpu_get(rt.cpu, MAC_D0) == 0);
+    CHECK(call(&rt, 0xa023, h, 0) == 1); error_is(&rt, 0);
+    mac_runtime_destroy(&rt);
+}
+
 int main(void) {
     master_and_grow_zone();
     bounded_reclamation();
@@ -412,6 +427,7 @@ int main(void) {
     CHECK(mac_cpu_halted(rt.cpu));
     CHECK(strstr(mac_cpu_error(rt.cpu), "BlockMove range") != NULL);
     mac_runtime_destroy(&rt);
+    empty_handle();
     printf("Memory checks: %s\n", fails ? "FAILED" : "ok");
     return fails ? 1 : 0;
 }

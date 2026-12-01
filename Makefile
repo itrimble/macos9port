@@ -224,7 +224,7 @@ build/test_mac_pict_v1: $(RUNTIME_OBJ) tests/test_mac_pict_v1.c $(RUNTIME_HDRS) 
 include config/runtime-tests.mk
 include config/runtime-tests-more.mk
 
-test: build/test_os999_startup build/test_os999_startup_bar build/test_ospi build/test_archive_install build/test_sit_expand build/test_mac_icon build/test_runtime_bridge build/test_mac_resource build/test_mac_cpu build/test_mac_runtime build/test_mac_resource_services build/test_mac_memory build/test_os999_heap build/test_mac_heap_bridge build/test_mac_resource_edits build/test_mac_menubar build/test_mac_traps build/test_mac_unloadseg build/test_mac_guestcall build/test_mac_ditl build/test_mac_files_entries build/test_mac_stdfile_list build/test_mac_stdfile build/test_mac_alert build/test_mac_appfork build/test_native_launch build/test_mac_events build/test_mac_quickdraw build/test_runtime_video build/test_runtime_perf build/test_runtime_keys build/test_mac_raster build/test_mac_system build/test_mac_geometry build/test_mac_files build/test_mac_cursor build/test_mac_ccursor build/test_mac_color build/test_mac_dialog build/test_runtime_cursor build/test_mac_color_port build/test_mac_copybits build/test_mac_palette build/test_mac_color_raster build/test_mac_movie build/test_movie_window build/test_mac_files_write
+test: build/test_os999_startup build/test_os999_startup_bar build/test_ospi build/test_archive_install build/test_sit_expand build/test_mac_icon build/test_runtime_bridge build/test_mac_resource build/test_mac_cpu build/test_mac_runtime build/test_mac_resource_services build/test_mac_cmpstring build/test_mac_memory build/test_os999_heap build/test_mac_heap_bridge build/test_mac_resource_edits build/test_mac_menubar build/test_mac_traps build/test_mac_unloadseg build/test_mac_guestcall build/test_mac_ditl build/test_mac_files_entries build/test_mac_stdfile_list build/test_mac_stdfile build/test_mac_alert build/test_mac_appfork build/test_native_launch build/test_mac_events build/test_mac_quickdraw build/test_runtime_video build/test_runtime_perf build/test_runtime_keys build/test_mac_raster build/test_mac_system build/test_mac_geometry build/test_mac_files build/test_mac_cursor build/test_mac_ccursor build/test_mac_color build/test_mac_dialog build/test_runtime_cursor build/test_mac_color_port build/test_mac_copybits build/test_mac_palette build/test_mac_color_raster build/test_mac_movie build/test_movie_window build/test_mac_files_write
 	./build/test_desktop_assets assets/icons/ospi-icons.icl8
 	./build/test_appearance
 	./build/test_appearance_panel
@@ -266,6 +266,7 @@ test: build/test_os999_startup build/test_os999_startup_bar build/test_ospi buil
 	./build/test_mac_cpu
 	./build/test_mac_runtime
 	./build/test_mac_resource_services
+	./build/test_mac_cmpstring
 	./build/test_mac_resource_chain
 	./build/test_mac_resource_write
 	./build/test_mac_picture

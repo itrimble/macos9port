@@ -125,6 +125,9 @@ build/test_mac_resource_edits: $(RUNTIME_OBJ) tests/test_mac_resource_edits.c $(
 build/test_mac_menubar: $(RUNTIME_OBJ) tests/test_mac_menubar.c $(RUNTIME_HDRS) $(CPUOBJ)
 	$(CC) $(CFLAGS) $(CPUFLAGS) $(RUNTIME_OBJ) tests/test_mac_menubar.c $(CPUOBJ) -lm $(FT_LIBS) -o $@
 
+build/test_mac_cmpstring: $(RUNTIME_OBJ) tests/test_mac_cmpstring.c $(RUNTIME_HDRS) $(CPUOBJ)
+	$(CC) $(CFLAGS) $(CPUFLAGS) $(RUNTIME_OBJ) tests/test_mac_cmpstring.c $(CPUOBJ) -lm $(FT_LIBS) -o $@
+
 build/test_mac_memory: $(RUNTIME_OBJ) tests/test_mac_memory.c $(RUNTIME_HDRS) $(CPUOBJ)
 	$(CC) $(CFLAGS) $(CPUFLAGS) $(RUNTIME_OBJ) tests/test_mac_memory.c $(CPUOBJ) -lm $(FT_LIBS) -o $@
 

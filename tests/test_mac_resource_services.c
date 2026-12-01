@@ -102,6 +102,13 @@ static void normal(void) {
     CHECK(one(&rt, 0xa99c, TEXT, 2) == 1);
     CHECK(one(&rt, 0xa99c, 0x41414141, 2) == 0 && error(&rt) == 0);
     CHECK(one(&rt, 0xa80d, TEXT, 2) == 1 && one(&rt, 0xa80d, 0x41414141, 2) == 0 && error(&rt) == 0);   /* Count1Resources: the current file only (one file here) */
+    start(&rt); CHECK(mac_resource_service(&rt, 0xa81c) == 1);                 /* Count1Types: one distinct type */
+    CHECK(mac_cpu_get(rt.cpu, MAC_A7) == SP && mac_cpu_read(rt.cpu, SP, 2) == 1);
+    start(&rt); word(&rt, 0, 1); lng(&rt, 2, 0x1000);                          /* Get1IndType(theType, 1) */
+    CHECK(mac_resource_service(&rt, 0xa80f) == 1 && mac_cpu_get(rt.cpu, MAC_A7) == SP + 6);
+    CHECK(mac_cpu_read(rt.cpu, 0x1000, 4) == TEXT);
+    start(&rt); word(&rt, 0, 2); lng(&rt, 2, 0x1000);
+    CHECK(mac_resource_service(&rt, 0xa80f) == 1 && mac_cpu_read(rt.cpu, 0x1000, 4) == 0);
     CHECK(get(&rt, 0xa99d, TEXT, 1) == h);
     CHECK(get(&rt, 0xa99d, TEXT, 0) == 0 && error(&rt) == -192);
     CHECK(get(&rt, 0xa99d, TEXT, 2) == 0 && error(&rt) == -192);

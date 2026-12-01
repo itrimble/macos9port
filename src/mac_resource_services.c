@@ -182,6 +182,8 @@ int mac_resource_service(MacRuntime *rt, uint16_t opcode) {
     case 0xa9bc: args = 2; width = 4; break; /* GetPicture(picID): GetResource(PICT,id). */
     case 0xa9a5: case 0xa821: args = 4; width = 4; break; /* SizeResource; MaxSizeRsrc answers the same (an assumption: no slack in our resource files) */
     case 0xa9a6: case 0xa99c: case 0xa80d: args = 4; width = 2; break;   /* Count1Resources ($A80D): the current resource file only */
+    case 0xa81c: args = 0; width = 2; break;                              /* Count1Types */
+    case 0xa80f: args = 6; width = 0; break;                              /* Get1IndType */
     case 0xa9a2: case 0xa9a3: case 0xa992: args = 4; break;
     case 0xa9a8: args = 16; break;
     case 0xa9a9: args = 10; break;
@@ -209,6 +211,39 @@ int mac_resource_service(MacRuntime *rt, uint16_t opcode) {
     if (opcode == 0xa9af) {
         uint32_t error = mac_cpu_read(rt->cpu, RES_ERROR, 2);
         return result(rt, sp, 0, 2, error, (int16_t)error);
+    }
+    if (opcode == 0xa81c) {   /* Count1Types: distinct types in the current resource file */
+        uint16_t n = 0;
+        for (size_t i = 0; i < mac_resource_count(&rt->fork); i++) {
+            MacResource r;
+            if (mac_resource_at(&rt->fork, i, &r)) continue;
+            int seen = 0;
+            for (size_t j = 0; j < i && !seen; j++) {
+                MacResource q;
+                if (!mac_resource_at(&rt->fork, j, &q) && q.type == r.type) seen = 1;
+            }
+            if (!seen) n++;
+        }
+        return result(rt, sp, 0, 2, n, 0);
+    }
+    if (opcode == 0xa80f) {   /* Get1IndType(theType, index): type of the index-th distinct type */
+        uint32_t out = mac_cpu_read(rt->cpu, sp + 2, 4);
+        unsigned want = mac_cpu_read(rt->cpu, sp, 2), seen = 0;
+        uint32_t type = 0;
+        for (size_t i = 0; i < mac_resource_count(&rt->fork) && !type; i++) {
+            MacResource r;
+            if (mac_resource_at(&rt->fork, i, &r)) continue;
+            int earlier = 0;
+            for (size_t j = 0; j < i && !earlier; j++) {
+                MacResource q;
+                if (!mac_resource_at(&rt->fork, j, &q) && q.type == r.type) earlier = 1;
+            }
+            if (!earlier && ++seen == want) type = r.type;
+        }
+        if (out && out <= mac_cpu_ram_size(rt->cpu) && mac_cpu_ram_size(rt->cpu) - out >= 4)
+            mac_cpu_write(rt->cpu, out, 4, type);
+        mac_cpu_set(rt->cpu, MAC_A7, sp + 6);
+        return 1;
     }
     uint32_t value = mac_cpu_read(rt->cpu, sp, 4);
     if (opcode == 0xa99c || opcode == 0xa80d) {
