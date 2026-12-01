@@ -1,3 +1,8 @@
+build/test_mac_quicktime_service: $(RUNTIME_OBJ) tests/test_mac_quicktime_service.c $(RUNTIME_HDRS) $(CPUOBJ)
+	$(CC) $(CFLAGS) -Isrc $(CPUFLAGS) $(RUNTIME_OBJ) tests/test_mac_quicktime_service.c $(CPUOBJ) -lm $(FT_LIBS) -o $@
+
+test: build/test_mac_quicktime_service
+
 test: build/test_mac_picture
 test: build/test_mac_pict_v1
 

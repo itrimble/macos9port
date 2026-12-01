@@ -1,3 +1,4 @@
+#include "mac_quicktime.h"
 #include "mac_runtime.h"
 #include "mac_sound.h"
 #include "mac_sound_double.h"
@@ -105,6 +106,8 @@ static int loadseg_finish(MacRuntime *rt, int error) {
 static int loadseg_done(MacRuntime *rt, void *ctx, int error) { (void)ctx; return loadseg_finish(rt, error); }
 
 static int dispatch(MacRuntime *rt, uint16_t opcode, uint32_t pc, uint32_t continuation) {
+    int quicktime = mac_quicktime_service(rt, opcode);
+    if (quicktime) return quicktime > 0 ? 0 : -1;
     MacCpu *cpu = rt->cpu;
     if (opcode < 0xa800 && (opcode & 0xff) == 0x46) { /* GetTrapAddress */
         unsigned key = requested_key(opcode, (uint16_t)mac_cpu_get(cpu, MAC_D0));
