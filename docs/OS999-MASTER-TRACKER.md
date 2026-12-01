@@ -90,22 +90,22 @@ not establish behavior for every application or replace the full gate.
 
 ## Current integration status
 
-Build 78 is the last code-bearing baseline as of 1 December 2026 (main `e225d6d`, pushed to origin);
+Build 82 is the last code-bearing baseline as of 1 December 2026 (main `ee527e8`, pushed to origin);
 Build 57 recorded 46–56, 58 retention, 59 24-bit masks, 60 font roots, 61 docs, 62 traps, 63 the Build
 62 record, 64 Date & Time, 65 clock extraction, 66 timing record, 67 Control Strip, 68 Sherlock 999, 69
-strip persistence, 70 File Exchange, 71 PictureViewer, 73 image decoding, 75 PDF, 77 codecs, 78 remap.
-Builds 46–78 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
+strip, 70 File Exchange, 71 PictureViewer, 73 image decode, 75 PDF, 77 codecs, 78 remap, 82 Calculator.
+Builds 46–82 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
 startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered metadata (54),
 gate reuse (56), run retention (58), 24-bit masks/small FOND (59), font roots (60), docs (61), traps (62),
 Build 62 record (63), Date & Time (64), clock extraction (65), timing record (66), Control Strip (67),
 Sherlock 999 (68), strip persistence (69), File Exchange (70), PictureViewer (71), image decoder (73), PDF
-first page (75), HEVC/VP9 fixtures (77), Command/Option remap (78); 49, 51, 55, 72, 74 and 76 failed.
-Build 78's receipt is 448 files, signed and relocated; desktop 1368s under host contention (idle ~195s).
+(75), HEVC/VP9 (77), remap (78), Calculator and load-tolerant progress tests (82); 49, 51, 55, 72, 74, 76
+and 81 failed. Build 82's receipt is 448 files, signed and relocated; desktop 1663s under host contention.
 Evidence levels. Seen by Ian in a real window on the MBP (Build 35, 12 Nov): Monkey Island 1 launching
 and playing its intro. Scripted or headless only: YouTube hardware decode in the desktop (VideoToolbox,
 hardware=true, from Chromium's diagnostics; Ian heard and saw playback only in the standalone helper),
 Thurrott.com in the desktop (HTTP 200, TLS verified, two pages), and the QuickTime 4.0.3 installer
-installing Player and samples into a scratch volume. Player now clears GetScript(0, 82) in 24-bit mode and idles at `$A986`; the 68K 3.0.2 Installer reaches `$A89F` in data.
+installing Player and samples into a scratch volume. The 4.0.3 QuickTime startup extension now stops at `$AAAA` selector `$82D4` (PC `$120DF6`); the 68K 3.0.2 Installer reaches `$A89F` in data.
 
 Builds 33–45, in order:
 
