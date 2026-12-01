@@ -39,6 +39,8 @@ int font_book_host_set_roots(FontBookCatalog *catalog, const char *const *roots,
 }
 
 int font_book_host_default_roots(FontBookCatalog *catalog) {
+    const char *test_root = getenv("OSPI_FONT_HOST_ROOTS");   /* headless tests: never walk the real host font folders */
+    if (test_root && test_root[0]) return font_book_host_set_roots(catalog, &test_root, 1);
     char home[OSPI_PATH] = {0};
     const char *h = getenv("HOME");
     if (h && h[0] == '/' && snprintf(home, sizeof home, "%s/Library/Fonts", h) >= (int)sizeof home) home[0] = 0;

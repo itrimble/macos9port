@@ -72,6 +72,9 @@ static void remove_tree(const char *root) {
 static Session *make(int ctx, char *root, size_t rn) {
     snprintf(root, rn, "/tmp/os999-menus-XXXXXX");
     if (!mkdtemp(root) || volume_seed(root)) return NULL;
+    char host_fonts[OSPI_PATH];
+    snprintf(host_fonts, sizeof host_fonts, "%s/System Folder/Fonts", root);
+    setenv("OSPI_FONT_HOST_ROOTS", host_fonts, 1);   /* keep every probe on its own volume, away from the MBP's font folders */
     write_file(root, "Trash/old note", "x\n");
     Session *s = session_create(root);
     if (!s) return NULL;
