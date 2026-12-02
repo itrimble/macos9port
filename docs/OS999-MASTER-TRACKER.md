@@ -90,8 +90,8 @@ not establish behavior for every application or replace the full gate.
 
 ## Current integration status
 
-Build 107 is the last code-bearing baseline as of 1 December 2026 (main `1c13fcc`, pushed to origin).
-Builds 46–107 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
+Build 109 is the last code-bearing baseline as of 1 December 2026 (main `c2a4c89`, pushed to origin).
+Builds 46–109 (13 Nov–1 Dec): writable Resource Manager (47), QuickTime installer completion (48), QuickTime
 startup extensions as guest code (50), HiDPI recovery (52), retry-status fix (53), numbered metadata (54),
 gate reuse (56), run retention (58), 24-bit masks/small FOND (59), font roots (60), docs (61), traps (62),
 Build 62 record (63), Date & Time (64), clock extraction (65), timing record (66), Control Strip (67),
@@ -99,8 +99,8 @@ Sherlock 999 (68), strip persistence (69), File Exchange (70), PictureViewer (71
 (75), HEVC/VP9 (77), remap (78), Calculator (82), QuickTime probes (84), qtim (87), 68K devices (88),
 registration skip (90), Stickies (91), Key Caps (94), handover (95), PDF pages (96), SimpleText (97),
 SDK cache key (98), docs (99), System Profiler (100), docs (101), profiler paint (102), Activity Monitor
-(103), docs (104), Disk Utility (105), docs (106), Script Editor (107); 49, 51, 55, 72, 74, 76, 81, 86 and 93
-failed. Build 107's receipt is 448 files; desktop 540s, SDL 2s, browser 10s, mobile 90s, libraries 27s.
+(103), docs (104), Disk Utility (105), docs (106), Script Editor (107), docs (108), runtime docs (109);
+49, 51, 55, 72, 74, 76, 81, 86 and 93 failed. Build 109: 448 files; desktop 642s, SDL 6s, browser 38s.
 Evidence levels. Seen by Ian in a real window on the MBP (Build 35, 12 Nov): Monkey Island 1 launching
 and playing its intro. Scripted or headless only: YouTube hardware decode in the desktop (VideoToolbox,
 hardware=true, from Chromium's diagnostics; Ian heard and saw playback only in the standalone helper),

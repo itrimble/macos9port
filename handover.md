@@ -6,7 +6,7 @@ receipt and watcher state; do not run old PIDs or rebuild a live bundle.
 
 ## Baseline and gate
 
-- `main` is Build 107 (`1c13fcc`), 448-file receipt, pushed to origin.
+- `main` is Build 109 (`c2a4c89`), 448-file receipt, pushed to origin.
 - Key Caps landed as Build 94 (`576db0a`); the handover update was Build 95
   (`73aef53`); PDF page navigation was Build 96 (`581703e`); plain-text
   SimpleText was Build 97 (`60aaaec`); the SDK cache-key fix was Build 98
