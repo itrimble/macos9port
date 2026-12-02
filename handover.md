@@ -44,7 +44,8 @@ faked.
 
 ## Next
 
-1. Investigate Component Manager `$AAA3` legitimately, or continue the app
+1. `$AAA3` is `GetComponentInstanceError(ComponentInstance): OSErr` (D0 result, A0 instance);
+   no handler is implemented without a guest fixture. Investigate it legitimately, or continue the app
    roadmap (styled text and inline images remain the largest Wave 1 gap).
 2. Keep manual GUI/audio/HiDPI checks for Ian in a real window; never infer
    them from headless gates.

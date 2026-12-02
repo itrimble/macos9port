@@ -105,8 +105,11 @@ Player clears GetScript(0, 82). Build 84 answers Movie Toolbox selectors `$82D3`
 reports `qtim` = 0x04030000, and Build 88 adds the 68K `$A829/$A82A/$A832` device getters. Build 90
 returns `unimpErr` for the private `$02D4` registration selector and reports `$02E2` as not registered;
 Player's caller treats that as skip-registration. Player then halts at Component Manager `$AAA3`
-(PC `$42C4D4`). No component dispatch is faked, and there is no frame or audio. The 68K QuickTime 3.0.2
-Installer gets past Count1Types/Get1IndType but executes data at `$A89F`.
+(PC `$42C4D4`). `$AAA3` is `GetComponentInstanceError(ComponentInstance): OSErr`: it returns the last
+error in D0 with the instance in A0. No handler is implemented because there is no redistributable guest
+fixture here to verify that returning an error advances the Player, and no component dispatch is faked.
+There is no frame or audio. The 68K QuickTime 3.0.2 Installer gets past Count1Types/Get1IndType but
+executes data at `$A89F`.
 - [ ] Q01 Select an exact classic QuickTime/player version and architecture;
   inventory the guest components it requires. Preserve separately supplied
   installers and extensions outside Git. Do not substitute a modern host player.
